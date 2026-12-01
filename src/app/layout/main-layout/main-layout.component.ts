@@ -22,6 +22,7 @@ interface NavItem {
   path: string;
   label: string;
   icon: string;
+  short?: string;
 }
 
 @Component({
@@ -44,12 +45,14 @@ export class MainLayoutComponent {
   readonly isMobile = signal(window.innerWidth < 768);
 
   readonly navItems: NavItem[] = [
-    { path: '/dashboard',    label: 'Dashboard',     icon: 'dashboard' },
-    { path: '/transactions', label: 'Movimentações', icon: 'receipt_long' },
+    { path: '/dashboard',    label: 'Início',        icon: 'space_dashboard' },
+    { path: '/transactions', label: 'Movimentações', icon: 'receipt_long', short: 'Lançamentos' },
     { path: '/categories',   label: 'Categorias',    icon: 'category' },
     { path: '/recurring',    label: 'Recorrências',  icon: 'autorenew' },
-    { path: '/settings',     label: 'Configurações', icon: 'settings' }
+    { path: '/settings',     label: 'Configurações', icon: 'settings', short: 'Ajustes' }
   ];
+
+  readonly bottomNavItems: NavItem[] = this.navItems;
 
   @HostListener('window:resize')
   onResize(): void {

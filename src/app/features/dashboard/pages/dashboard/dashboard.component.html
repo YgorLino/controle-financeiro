@@ -1,168 +1,251 @@
-<div class="cm-page">
-      <!-- Header -->
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Dashboard</h1>
-          <p class="page-subtitle">Visão geral do mês</p>
-        </div>
-        <app-month-selector
-          [currentDate]="currentMonthDate()"
-          (monthChanged)="onMonthChanged($event)">
-        </app-month-selector>
-      </div>
-
-      <!-- Skeleton loading -->
-      <ng-container *ngIf="loading()">
-        <app-skeleton-loader [count]="4" height="120px" gap="16px"></app-skeleton-loader>
-        <div style="height: 16px"></div>
-        <app-skeleton-loader [count]="2" height="300px" gap="16px"></app-skeleton-loader>
-      </ng-container>
-
-      <!-- Cards de resumo -->
-      <ng-container *ngIf="!loading()">
-        <div class="summary-grid fade-up">
-
-          <div class="summary-card income">
-            <div class="card-icon">
-              <mat-icon>trending_up</mat-icon>
-            </div>
-            <div class="card-info">
-              <span class="card-label">Total de Entradas</span>
-              <span class="card-value income-value">{{ summary()?.total_income | currencyBr }}</span>
-              <span class="card-sub">{{ summary()?.total_income_count }} lançamentos</span>
-            </div>
-          </div>
-
-          <div class="summary-card expense">
-            <div class="card-icon">
-              <mat-icon>trending_down</mat-icon>
-            </div>
-            <div class="card-info">
-              <span class="card-label">Total de Saídas</span>
-              <span class="card-value expense-value">{{ summary()?.total_expense | currencyBr }}</span>
-              <span class="card-sub">{{ summary()?.total_expense_count }} lançamentos</span>
-            </div>
-          </div>
-
-          <div class="summary-card balance" [class.positive]="realizedBalance() >= 0" [class.negative]="realizedBalance() < 0">
-            <div class="card-icon">
-              <mat-icon>account_balance</mat-icon>
-            </div>
-            <div class="card-info">
-              <span class="card-label">Saldo Atual</span>
-              <span class="card-value" [class.income-value]="realizedBalance() >= 0" [class.expense-value]="realizedBalance() < 0">
-                {{ realizedBalance() | currencyBr }}
-              </span>
-              <span class="card-sub">Realizado (Entradas − Saídas)</span>
-            </div>
-          </div>
-
-          <div class="summary-card pending">
-            <div class="card-icon">
-              <mat-icon>pending_actions</mat-icon>
-            </div>
-            <div class="card-info">
-              <span class="card-label">Pendente</span>
-              <span class="card-value pending-value">{{ summary()?.total_pending | currencyBr }}</span>
-              <span class="card-sub">{{ summary()?.pending_count }} conta(s) em aberto</span>
-            </div>
-          </div>
-
-          <div class="summary-card paid">
-            <div class="card-icon">
-              <mat-icon>check_circle</mat-icon>
-            </div>
-            <div class="card-info">
-              <span class="card-label">Já Pago</span>
-              <span class="card-value paid-value">{{ summary()?.total_paid | currencyBr }}</span>
-              <span class="card-sub">de {{ summary()?.total_expense | currencyBr }}</span>
-            </div>
-          </div>
-
-          <div class="summary-card overdue" *ngIf="(summary()?.overdue_count ?? 0) > 0">
-            <div class="card-icon warn">
-              <mat-icon>warning</mat-icon>
-            </div>
-            <div class="card-info">
-              <span class="card-label">Atrasado(s)</span>
-              <span class="card-value overdue-value">{{ summary()?.overdue_count }}</span>
-              <span class="card-sub overdue-sub">Requer atenção imediata</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Barra de progresso -->
-        <div class="cm-card progress-section fade-up">
-          <div class="progress-header">
-            <span>Renda comprometida</span>
-            <span class="progress-pct" [class.danger]="commitedPct() > 80">
-              {{ commitedPct() }}%
-            </span>
-          </div>
-          <mat-progress-bar
-            mode="determinate"
-            [value]="commitedPct()"
-            [color]="commitedPct() > 80 ? 'warn' : 'primary'">
-          </mat-progress-bar>
-          <p class="progress-hint">
-            {{ summary()?.total_expense | currencyBr }} de {{ summary()?.total_income | currencyBr }} em entradas
-          </p>
-        </div>
-
-        <!-- Gráficos -->
-        <div class="charts-grid fade-up">
-
-          <div class="cm-card chart-card">
-            <h3 class="cm-section-title">Despesas por Categoria</h3>
-            <div class="chart-wrapper" *ngIf="doughnutData().datasets[0].data.length > 0; else noDataTpl">
-              <canvas baseChart
-                [data]="doughnutData()"
-                [options]="doughnutOptions"
-                type="doughnut">
-              </canvas>
-            </div>
-          </div>
-
-          <div class="cm-card chart-card">
-            <h3 class="cm-section-title">Entradas vs Saídas</h3>
-            <div class="chart-wrapper">
-              <canvas baseChart
-                [data]="barData()"
-                [options]="barOptions"
-                type="bar">
-              </canvas>
-            </div>
-          </div>
-        </div>
-
-        <!-- Ações rápidas -->
-        <div class="quick-actions fade-up">
-          <h3 class="cm-section-title">Ações rápidas</h3>
-          <div class="actions-grid">
-            <a mat-stroked-button routerLink="/transactions" [queryParams]="{ new: 'income' }">
-              <mat-icon>add_circle</mat-icon>
-              Nova entrada
-            </a>
-            <a mat-stroked-button routerLink="/transactions" [queryParams]="{ new: 'expense' }">
-              <mat-icon>remove_circle</mat-icon>
-              Nova saída
-            </a>
-            <a mat-stroked-button routerLink="/transactions">
-              <mat-icon>receipt_long</mat-icon>
-              Ver movimentações
-            </a>
-            <a mat-stroked-button routerLink="/recurring">
-              <mat-icon>autorenew</mat-icon>
-              Recorrências
-            </a>
-          </div>
-        </div>
-      </ng-container>
+<div class="cm-page dashboard">
+  <!-- Header -->
+  <header class="page-header">
+    <div>
+      <p class="page-eyebrow">{{ greeting() }}, {{ firstName() }} 👋</p>
+      <h1 class="page-title">Seu mês em resumo</h1>
     </div>
+    <app-month-selector
+      [currentDate]="currentMonthDate()"
+      (monthChanged)="onMonthChanged($event)">
+    </app-month-selector>
+  </header>
 
-    <ng-template #noDataTpl>
-      <div class="no-data-chart">
-        <mat-icon>bar_chart</mat-icon>
-        <p>Sem dados neste mês</p>
+  <!-- Skeleton -->
+  <ng-container *ngIf="loading()">
+    <app-skeleton-loader [count]="1" height="220px"></app-skeleton-loader>
+    <div style="height: 16px"></div>
+    <app-skeleton-loader [count]="4" height="110px" gap="16px"></app-skeleton-loader>
+    <div style="height: 16px"></div>
+    <app-skeleton-loader [count]="2" height="320px" gap="16px"></app-skeleton-loader>
+  </ng-container>
+
+  <ng-container *ngIf="!loading()">
+    <!-- ── Hero: saldo previsto + saúde do mês ─────────────────────── -->
+    <section class="hero fade-up" [ngClass]="'hero--' + health()">
+      <div class="hero-main">
+        <span class="hero-label">
+          <mat-icon>account_balance_wallet</mat-icon>
+          Saldo previsto de {{ currentMonthDate() | referenceMonth }}
+        </span>
+        <span class="hero-value">{{ projectedBalance() | currencyBr }}</span>
+        <p class="hero-message">
+          <mat-icon>{{ health() === 'good' ? 'sentiment_satisfied' : health() === 'warn' ? 'error' : 'warning' }}</mat-icon>
+          {{ healthMessage() }}
+        </p>
+
+        <div class="hero-chips">
+          <span class="hero-chip">
+            <mat-icon>savings</mat-icon>
+            Em caixa: <strong>{{ realizedBalance() | currencyBr }}</strong>
+          </span>
+          <span class="hero-chip" *ngIf="overdueCount() > 0">
+            <mat-icon>schedule</mat-icon>
+            <strong>{{ overdueCount() }}</strong> atrasada(s)
+          </span>
+        </div>
       </div>
-    </ng-template>
+
+      <div class="hero-meter">
+        <div class="meter-head">
+          <span>Renda comprometida</span>
+          <strong>{{ committedPct() === null ? 'Sem entradas' : committedPct() + '%' }}</strong>
+        </div>
+        <div class="meter-track"
+             role="progressbar"
+             aria-label="Renda comprometida"
+             [attr.aria-valuenow]="committedPct() ?? 100"
+             aria-valuemin="0">
+          <div class="meter-fill" [style.width.%]="committedBar()"></div>
+          <div class="meter-mark" style="left: 80%" matTooltip="Limite saudável: 80%"></div>
+        </div>
+        <div class="meter-legend">
+          <span><i class="dot dot-in"></i>Entradas {{ totalIncome() | currencyBr }}</span>
+          <span><i class="dot dot-out"></i>Saídas {{ totalExpense() | currencyBr }}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── KPIs ──────────────────────────────────────────────────────── -->
+    <section class="kpi-grid fade-up">
+      <a class="kpi kpi--income" routerLink="/transactions">
+        <div class="kpi-icon"><mat-icon>south_west</mat-icon></div>
+        <div class="kpi-body">
+          <span class="kpi-label">Entradas previstas</span>
+          <span class="kpi-value">{{ totalIncome() | currencyBr }}</span>
+          <span class="kpi-sub">{{ realizedIncome() | currencyBr }} já recebido · {{ incomeCount() }} lanç.</span>
+        </div>
+      </a>
+
+      <a class="kpi kpi--expense" routerLink="/transactions">
+        <div class="kpi-icon"><mat-icon>north_east</mat-icon></div>
+        <div class="kpi-body">
+          <span class="kpi-label">Saídas previstas</span>
+          <span class="kpi-value">{{ totalExpense() | currencyBr }}</span>
+          <span class="kpi-sub">{{ expenseCount() }} lançamento(s)</span>
+        </div>
+      </a>
+
+      <div class="kpi kpi--paid">
+        <div class="kpi-icon"><mat-icon>task_alt</mat-icon></div>
+        <div class="kpi-body">
+          <span class="kpi-label">Já pago</span>
+          <span class="kpi-value">{{ realizedExpense() | currencyBr }}</span>
+          <div class="kpi-progress"><span [style.width.%]="paidPct()"></span></div>
+          <span class="kpi-sub">{{ paidPct() }}% das saídas</span>
+        </div>
+      </div>
+
+      <div class="kpi kpi--pending" [class.kpi--alert]="overdueCount() > 0">
+        <div class="kpi-icon"><mat-icon>{{ overdueCount() > 0 ? 'warning' : 'hourglass_top' }}</mat-icon></div>
+        <div class="kpi-body">
+          <span class="kpi-label">A pagar</span>
+          <span class="kpi-value">{{ pendingExpense() | currencyBr }}</span>
+          <span class="kpi-sub">
+            {{ pendingExpenseList().length }} em aberto<ng-container *ngIf="overdueCount() > 0"> · <b>{{ overdueCount() }} atrasada(s)</b></ng-container>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Gráficos ──────────────────────────────────────────────────── -->
+    <section class="charts-grid fade-up">
+      <!-- Categorias -->
+      <article class="cm-card chart-card chart-card--wide">
+        <header class="card-head">
+          <div>
+            <h3>Para onde foi o dinheiro</h3>
+            <p>Toque numa categoria para ocultá-la do gráfico</p>
+          </div>
+        </header>
+
+        <div class="category-layout" *ngIf="categorySlices().length > 0; else noDataTpl">
+          <div class="doughnut-wrap">
+            <canvas baseChart #doughnutChart
+              type="doughnut"
+              [data]="doughnutData()"
+              [options]="doughnutOptions()"
+              [plugins]="doughnutPlugins">
+            </canvas>
+          </div>
+
+          <ul class="category-list">
+            <li *ngFor="let s of categorySlices(); let i = index"
+                [class.is-hidden]="s.hidden"
+                (click)="toggleCategory(i)"
+                (mouseenter)="highlightCategory(i)"
+                (mouseleave)="highlightCategory(null)"
+                (keydown.enter)="toggleCategory(i)"
+                tabindex="0"
+                role="button"
+                [attr.aria-pressed]="!s.hidden">
+              <span class="cat-dot" [style.background]="s.color"></span>
+              <div class="cat-info">
+                <div class="cat-row">
+                  <span class="cat-name">{{ s.name }}</span>
+                  <span class="cat-amount">{{ s.amount | currencyBr }}</span>
+                </div>
+                <div class="cat-bar">
+                  <span [style.width.%]="s.pct" [style.background]="s.color"></span>
+                </div>
+              </div>
+              <span class="cat-pct">{{ s.pct | number:'1.0-0' }}%</span>
+            </li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Fluxo do mês -->
+      <article class="cm-card chart-card">
+        <header class="card-head">
+          <div>
+            <h3>Entradas x Saídas</h3>
+            <p>O que já foi realizado e o que ainda falta</p>
+          </div>
+          <span class="badge" [ngClass]="isDeficit() ? 'badge--danger' : 'badge--good'">
+            <mat-icon>{{ isDeficit() ? 'trending_down' : 'trending_up' }}</mat-icon>
+            {{ projectedBalance() | currencyBr }}
+          </span>
+        </header>
+        <div class="chart-wrapper" *ngIf="totalIncome() > 0 || totalExpense() > 0; else noDataTpl">
+          <canvas baseChart type="bar" [data]="flowData()" [options]="flowOptions()"></canvas>
+        </div>
+      </article>
+
+      <!-- Próximos vencimentos -->
+      <article class="cm-card chart-card">
+        <header class="card-head">
+          <div>
+            <h3>Contas a pagar</h3>
+            <p>Ordenadas pelo vencimento</p>
+          </div>
+          <a mat-button routerLink="/transactions" class="see-all">Ver todas</a>
+        </header>
+
+        <ul class="bill-list" *ngIf="upcoming().length > 0; else allPaidTpl">
+          <li *ngFor="let t of upcoming()" [class.is-late]="isLate(t)">
+            <span class="bill-dot" [style.background]="t.category?.color || '#94a3b8'"></span>
+            <div class="bill-info">
+              <span class="bill-desc">{{ t.description }}</span>
+              <span class="bill-date">
+                <mat-icon>{{ isLate(t) ? 'warning' : 'event' }}</mat-icon>
+                {{ t.due_date ? (isLate(t) ? 'Venceu em ' : 'Vence em ') + formatDate(t.due_date) : 'Sem vencimento' }}
+              </span>
+            </div>
+            <span class="bill-amount">{{ t.amount | currencyBr }}</span>
+            <button mat-icon-button class="pay-btn"
+                    matTooltip="Marcar como paga"
+                    [disabled]="payingId() === t.id"
+                    (click)="markAsPaid(t)">
+              <mat-icon>{{ payingId() === t.id ? 'progress_activity' : 'check' }}</mat-icon>
+            </button>
+          </li>
+        </ul>
+      </article>
+
+      <!-- Tendência -->
+      <article class="cm-card chart-card chart-card--wide">
+        <header class="card-head">
+          <div>
+            <h3>Evolução dos últimos 6 meses</h3>
+            <p>Entradas e saídas por mês de referência</p>
+          </div>
+        </header>
+        <div class="chart-wrapper chart-wrapper--tall" *ngIf="hasTrendData(); else noDataTpl">
+          <canvas baseChart type="line" [data]="trendData()" [options]="trendOptions()"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- ── Ações rápidas ─────────────────────────────────────────────── -->
+    <section class="quick-actions fade-up">
+      <a class="qa qa--income" routerLink="/transactions" [queryParams]="{ new: 'income' }">
+        <mat-icon>add</mat-icon><span>Nova entrada</span>
+      </a>
+      <a class="qa qa--expense" routerLink="/transactions" [queryParams]="{ new: 'expense' }">
+        <mat-icon>remove</mat-icon><span>Nova saída</span>
+      </a>
+      <a class="qa" routerLink="/transactions">
+        <mat-icon>receipt_long</mat-icon><span>Movimentações</span>
+      </a>
+      <a class="qa" routerLink="/recurring">
+        <mat-icon>autorenew</mat-icon><span>Recorrências</span>
+      </a>
+    </section>
+  </ng-container>
+</div>
+
+<ng-template #noDataTpl>
+  <div class="no-data">
+    <mat-icon>insights</mat-icon>
+    <p>Sem dados neste mês</p>
+    <a mat-stroked-button routerLink="/transactions" [queryParams]="{ new: 'expense' }">Adicionar lançamento</a>
+  </div>
+</ng-template>
+
+<ng-template #allPaidTpl>
+  <div class="no-data">
+    <mat-icon class="ok">celebration</mat-icon>
+    <p>Nenhuma conta pendente. Tudo em dia!</p>
+  </div>
+</ng-template>

@@ -6,7 +6,8 @@ import {
   Transaction,
   TransactionFormData,
   DashboardSummary,
-  TransactionStatus
+  TransactionStatus,
+  MonthlyTrendPoint
 } from '../models/transaction.model';
 import { format, startOfMonth, parseISO } from 'date-fns';
 
@@ -185,6 +186,40 @@ export class TransactionService {
       realized_income: cashFlow ? Number((cashFlow as any).realized_income) : 0,
       realized_expense: cashFlow ? Number((cashFlow as any).realized_expense) : 0
     };
+  }
+
+  /**
+   * Totais por mês de referência (competência) para os `months` meses que
+   * terminam em `endMonth`, ignorando lançamentos cancelados.
+   */
+  async getMonthlyTrend(endMonth: string, months = 6): Promise<MonthlyTrendPoint[]> {
+    const end = parseISO(endMonth);
+    const start = new Date(end.getFullYear(), end.getMonth() - (months - 1), 1);
+    const startStr = format(start, 'yyyy-MM-01');
+
+    const { data, error } = await this.supabase.client
+      .from('transactions')
+      .select('reference_month, transaction_type, amount, status')
+      .gte('reference_month', startStr)
+      .lte('reference_month', endMonth)
+      .neq('status', 'cancelled');
+    if (error) throw error;
+
+    const points: MonthlyTrendPoint[] = [];
+    for (let i = 0; i < months; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth() + i, 1);
+      points.push({ month: format(d, 'yyyy-MM-01'), income: 0, expense: 0 });
+    }
+    const byMonth = new Map(points.map(p => [p.month, p]));
+
+    for (const row of data ?? []) {
+      const point = byMonth.get(String(row.reference_month).slice(0, 10));
+      if (!point) continue;
+      const amount = Number(row.amount) || 0;
+      if (row.transaction_type === 'income') point.income += amount;
+      else point.expense += amount;
+    }
+    return points;
   }
 
   async copyPreviousMonth(targetMonth: string): Promise<number> {

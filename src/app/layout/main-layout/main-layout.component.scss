@@ -4,92 +4,123 @@
     }
 
     .sidenav {
-      width: 280px;
-      background: var(--cm-surface);
-      border-right: none;
-      box-shadow: 2px 0 20px rgba(0,0,0,0.02);
+      width: 272px;
+      background: var(--cm-sidebar-bg) !important;
+      background-image:
+        radial-gradient(420px 260px at 0% 0%, rgba(124,58,237,.35), transparent 70%),
+        radial-gradient(360px 260px at 100% 100%, rgba(16,185,129,.20), transparent 70%) !important;
+      border-right: none !important;
+      color: #fff;
       display: flex;
       flex-direction: column;
+
+      ::ng-deep .mat-drawer-inner-container {
+        display: flex;
+        flex-direction: column;
+      }
     }
 
     .sidenav-header {
-      padding: 28px 20px 16px;
-      border-bottom: 1px solid transparent; // Removido para visual mais limpo
+      padding: 28px 20px 20px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .brand-icon {
-      font-size: 1.5rem;
-      width: 40px;
-      height: 40px;
-      background: linear-gradient(135deg, var(--cm-accent), var(--cm-primary));
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      background: var(--cm-gradient-brand);
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(124,58,237,.45);
+
+      mat-icon { font-size: 24px; width: 24px; height: 24px; }
     }
+
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
 
     .brand-name {
       font-size: 1rem;
-      font-weight: 700;
-      color: var(--cm-text);
+      font-weight: 800;
+      color: #fff;
       letter-spacing: -.01em;
+    }
+
+    .brand-tag {
+      font-size: .75rem;
+      color: var(--cm-sidebar-text);
     }
 
     .sidenav-nav {
       flex: 1;
-      padding: 12px 8px;
+      padding: 8px 12px;
       overflow-y: auto;
     }
 
-    mat-nav-list {
-      padding: 0;
+    .nav-section {
+      display: block;
+      padding: 8px 14px 10px;
+      font-size: .6875rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(165,168,200,.6);
     }
 
+    mat-nav-list { padding: 0; }
+
     a[mat-list-item] {
-      border-radius: var(--cm-radius-pill) !important;
+      position: relative;
+      border-radius: 14px !important;
       margin-bottom: 4px;
-      padding: 0 16px;
+      padding: 0 14px;
       height: 48px !important;
-      color: var(--cm-text-muted) !important;
-      background: rgba(161, 161, 170, 0.04) !important; /* Fundo muito sutil para destacar os itens */
-      transition: all var(--cm-transition);
+      background: transparent !important;
+      transition: background var(--cm-transition), transform var(--cm-transition);
 
-      mat-icon { 
-        color: var(--cm-text-muted) !important; 
-      }
-
-      .mdc-list-item__primary-text {
-        color: var(--cm-text-muted) !important;
+      mat-icon,
+      .mdc-list-item__primary-text,
+      ::ng-deep .mdc-list-item__primary-text {
+        color: var(--cm-sidebar-text) !important;
+        font-weight: 600;
+        transition: color var(--cm-transition);
       }
 
       &:hover {
-        background: var(--cm-surface-2) !important;
-        color: var(--cm-text) !important;
-        
-        mat-icon, .mdc-list-item__primary-text { 
-          color: var(--cm-text) !important; 
-        }
+        background: rgba(255,255,255,.06) !important;
+        mat-icon, ::ng-deep .mdc-list-item__primary-text { color: #fff !important; }
       }
 
       &.active-link {
-        background: var(--cm-primary-light) !important;
-        color: var(--cm-primary) !important;
-        font-weight: 600;
+        background: linear-gradient(90deg, rgba(124,58,237,.55), rgba(79,70,229,.25)) !important;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 8px 20px rgba(79,70,229,.25);
 
-        mat-icon, .mdc-list-item__primary-text { 
-          color: var(--cm-primary) !important; 
+        mat-icon, ::ng-deep .mdc-list-item__primary-text { color: #fff !important; }
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: -12px;
+          top: 12px;
+          bottom: 12px;
+          width: 4px;
+          border-radius: 0 4px 4px 0;
+          background: #34d399;
         }
       }
     }
 
     .sidenav-footer {
-      padding: 8px;
+      padding: 12px;
+
+      mat-divider { border-top-color: rgba(255,255,255,.08) !important; }
     }
 
     .user-info {
@@ -97,23 +128,25 @@
       align-items: center;
       gap: 12px;
       padding: 12px;
-      border-radius: var(--cm-radius-sm);
+      margin-top: 8px;
+      border-radius: 16px;
       cursor: pointer;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.06);
       transition: background var(--cm-transition);
 
-      &:hover { background: var(--cm-surface-2); }
+      &:hover { background: rgba(255,255,255,.1); }
     }
 
     .user-avatar {
       width: 40px;
       height: 40px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--cm-accent), var(--cm-primary));
+      border-radius: 12px;
+      background: var(--cm-gradient-brand);
       color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
       font-size: 1rem;
       flex-shrink: 0;
     }
@@ -126,8 +159,8 @@
     .user-name {
       display: block;
       font-size: .875rem;
-      font-weight: 600;
-      color: var(--cm-text);
+      font-weight: 700;
+      color: #fff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -136,7 +169,7 @@
     .user-email {
       display: block;
       font-size: .75rem;
-      color: var(--cm-text-muted);
+      color: var(--cm-sidebar-text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -146,33 +179,84 @@
       font-size: 18px !important;
       width: 18px !important;
       height: 18px !important;
-      color: var(--cm-text-muted);
+      color: var(--cm-sidebar-text) !important;
     }
 
     .logout-btn { color: var(--cm-warn) !important; }
 
     .main-content {
-      background: var(--cm-bg);
+      background: transparent;
     }
 
     .mobile-toolbar {
-      background: var(--cm-surface);
+      background: color-mix(in srgb, var(--cm-surface) 85%, transparent);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--cm-border);
-      box-shadow: var(--cm-shadow);
+      color: var(--cm-text);
       position: sticky;
       top: 0;
       z-index: 100;
     }
 
     .toolbar-title {
-      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
       font-size: 1rem;
+    }
+
+    .toolbar-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--cm-gradient-brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      mat-icon { font-size: 18px; width: 18px; height: 18px; }
     }
 
     .spacer { flex: 1; }
 
     .page-content {
       min-height: 100%;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 200;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px;
+      border-radius: 22px;
+      background: color-mix(in srgb, var(--cm-sidebar-bg) 92%, transparent);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 40px rgba(15,16,36,.35);
+    }
+
+    .bottom-nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 2px;
+      border-radius: 16px;
+      color: var(--cm-sidebar-text);
+      font-size: .625rem;
+      font-weight: 700;
+      transition: background var(--cm-transition), color var(--cm-transition);
+
+      mat-icon { font-size: 22px; width: 22px; height: 22px; }
+
+      &.active {
+        color: #fff;
+        background: linear-gradient(135deg, rgba(124,58,237,.7), rgba(79,70,229,.5));
+      }
     }
 
     .trial-badge-small {

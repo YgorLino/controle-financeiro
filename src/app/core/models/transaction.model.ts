@@ -57,3 +57,9 @@ export interface DashboardSummary {
   realized_income?: number;
   realized_expense?: number;
 }
+
+export interface MonthlyTrendPoint {
+  month: string; // YYYY-MM-01
+  income: number;
+  expense: number;
+}

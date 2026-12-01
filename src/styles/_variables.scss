@@ -23,10 +23,12 @@ $warn-600:    #e11d48;
 // ── Modo Claro ───────────────────────────────────────────────────────────
 :root,
 .light-theme {
-  --cm-bg:            #f8fafc; // Fundo ligeiramente mais claro
+  --cm-bg:            #f4f6fb;
+  --cm-bg-glow:       radial-gradient(1200px 500px at 10% -10%, rgba(99,102,241,.10), transparent 60%),
+                      radial-gradient(900px 420px at 100% 0%, rgba(16,185,129,.10), transparent 60%);
   --cm-surface:       #ffffff;
   --cm-surface-2:     #f1f5f9;
-  --cm-border:        #e2e8f0;
+  --cm-border:        #e6e9f2;
   --cm-text:          #0f172a;
   --cm-text-muted:    #64748b;
   --cm-text-inverse:  #ffffff;
@@ -48,14 +50,24 @@ $warn-600:    #e11d48;
   --cm-radius-lg:     32px;
   --cm-radius-pill:   9999px; // Para botões e chips
   --cm-transition:    300ms cubic-bezier(.4,0,.2,1);
+
+  // Gradientes de marca e de estado
+  --cm-gradient-brand:  linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #10b981 130%);
+  --cm-gradient-good:   linear-gradient(135deg, #059669 0%, #10b981 45%, #0ea5e9 120%);
+  --cm-gradient-warn:   linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #f97316 120%);
+  --cm-gradient-danger: linear-gradient(135deg, #be123c 0%, #f43f5e 55%, #fb7185 120%);
+  --cm-sidebar-bg:      #0f1024;
+  --cm-sidebar-text:    #a5a8c8;
 }
 
 // ── Modo Escuro ───────────────────────────────────────────────────────────
 .dark-theme {
-  --cm-bg:            #09090b; // Fundo mais denso e premium
-  --cm-surface:       #18181b;
-  --cm-surface-2:     #27272a;
-  --cm-border:        #27272a;
+  --cm-bg:            #0a0a12;
+  --cm-bg-glow:       radial-gradient(1200px 500px at 10% -10%, rgba(99,102,241,.16), transparent 60%),
+                      radial-gradient(900px 420px at 100% 0%, rgba(16,185,129,.10), transparent 60%);
+  --cm-surface:       #16161d;
+  --cm-surface-2:     #22222c;
+  --cm-border:        #2a2a36;
   --cm-text:          #fafafa;
   --cm-text-muted:    #a1a1aa;
   --cm-text-inverse:  #09090b;
@@ -72,4 +84,5 @@ $warn-600:    #e11d48;
   --cm-shadow:        0 8px 30px rgba(0,0,0,.4), 0 2px 8px rgba(0,0,0,.3);
   --cm-shadow-md:     0 12px 40px rgba(0,0,0,.5), 0 4px 10px rgba(0,0,0,.4);
   --cm-shadow-lg:     0 20px 50px rgba(0,0,0,.6), 0 10px 15px -3px rgba(0,0,0,.5);
+  --cm-sidebar-bg:    #0d0d16;
 }
