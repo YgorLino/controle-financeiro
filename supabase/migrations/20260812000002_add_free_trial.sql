@@ -15,6 +15,7 @@ ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ;
 DROP POLICY IF EXISTS "profiles: usuário atualiza apenas seu perfil seguro" ON public.profiles;
 
 -- Restaura a política original de UPDATE (apenas garantindo que o usuário seja o dono)
+DROP POLICY IF EXISTS "profiles: usuário atualiza apenas seu perfil" ON public.profiles;
 CREATE POLICY "profiles: usuário atualiza apenas seu perfil"
     ON public.profiles FOR UPDATE
     USING (auth.uid() = id)

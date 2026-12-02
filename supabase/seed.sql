@@ -3,14 +3,44 @@
 -- seed.sql — Execute APENAS em ambiente de desenvolvimento
 -- ============================================================
 
--- ATENÇÃO: Este seed pressupõe que você já criou um usuário de teste
--- via Supabase Auth (painel ou API) e substituiu o UUID abaixo.
--- Substitua 'SEU-UUID-AQUI' pelo auth.uid() real do usuário de teste.
+-- Cria um usuário de teste FICTÍCIO (só no Supabase local, via `supabase start`
+-- ou `supabase db reset`). Nunca rode em produção.
+--   E-mail: teste@meuspregos.local
+--   Senha:  teste123456
+-- O perfil é criado pelo gatilho on_auth_user_created; o teste grátis começa
+-- no primeiro login, como para qualquer usuário.
+
+INSERT INTO auth.users (
+    instance_id, id, aud, role, email, encrypted_password,
+    email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+    created_at, updated_at, confirmation_token, recovery_token,
+    email_change_token_new, email_change
+) VALUES (
+    '00000000-0000-0000-0000-000000000000',
+    '11111111-1111-4111-8111-111111111111',
+    'authenticated', 'authenticated',
+    'teste@meuspregos.local',
+    crypt('teste123456', gen_salt('bf')),
+    NOW(),
+    '{"provider":"email","providers":["email"]}',
+    '{"name":"Ana Teste"}',
+    NOW(), NOW(), '', '', '', ''
+) ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO auth.identities (
+    id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
+) VALUES (
+    gen_random_uuid(),
+    '11111111-1111-4111-8111-111111111111',
+    '11111111-1111-4111-8111-111111111111',
+    '{"sub":"11111111-1111-4111-8111-111111111111","email":"teste@meuspregos.local","email_verified":true}',
+    'email', NOW(), NOW(), NOW()
+) ON CONFLICT DO NOTHING;
 
 DO $$
 DECLARE
-    v_user_id UUID := 'SEU-UUID-AQUI'::UUID; -- <-- substitua pelo UUID real
-    v_agosto DATE := '2026-08-01'::DATE;
+    v_user_id UUID := '11111111-1111-4111-8111-111111111111'::UUID; -- usuário de teste acima
+    v_agosto DATE := DATE_TRUNC('month', CURRENT_DATE)::DATE;      -- mês atual, para já abrir com dados
 
     -- IDs das categorias para referência nos lançamentos
     cat_salario          UUID;
@@ -93,24 +123,24 @@ INSERT INTO public.transactions
     (user_id, description, transaction_type, amount, category_id, reference_month, due_date, status, notes)
 VALUES
     -- Entradas
-    (v_user_id, 'Salário',              'income',  4733.00, cat_salario,          v_agosto, '2026-08-05', 'paid',    'Salário mensal'),
-    (v_user_id, 'Vale-alimentação',     'income',   550.00, cat_vale_alimentacao, v_agosto, '2026-08-05', 'paid',    'VA mensal'),
+    (v_user_id, 'Salário',              'income',  4733.00, cat_salario,          v_agosto, (v_agosto + (05 - 1)), 'paid',    'Salário mensal'),
+    (v_user_id, 'Vale-alimentação',     'income',   550.00, cat_vale_alimentacao, v_agosto, (v_agosto + (05 - 1)), 'paid',    'VA mensal'),
 
     -- Saídas — Cartões
-    (v_user_id, 'Cartão Nubank',        'expense', 1902.22, cat_cartao,           v_agosto, '2026-08-15', 'pending', 'Fatura Nubank agosto'),
-    (v_user_id, 'Cartão Inter',         'expense',  762.38, cat_cartao,           v_agosto, '2026-08-20', 'pending', 'Fatura Inter agosto'),
+    (v_user_id, 'Cartão Nubank',        'expense', 1902.22, cat_cartao,           v_agosto, (v_agosto + (15 - 1)), 'pending', 'Fatura Nubank do mês'),
+    (v_user_id, 'Cartão Inter',         'expense',  762.38, cat_cartao,           v_agosto, (v_agosto + (20 - 1)), 'pending', 'Fatura Inter do mês'),
 
     -- Saídas — Saúde
-    (v_user_id, 'Uniodonto',            'expense',   68.00, cat_saude,            v_agosto, '2026-08-10', 'pending', 'Plano odontológico'),
+    (v_user_id, 'Uniodonto',            'expense',   68.00, cat_saude,            v_agosto, (v_agosto + (10 - 1)), 'pending', 'Plano odontológico'),
 
     -- Saídas — Assinaturas / Internet
-    (v_user_id, 'Internet residencial', 'expense',   93.00, cat_assinaturas,      v_agosto, '2026-08-10', 'pending', 'Provedor residencial'),
-    (v_user_id, 'Internet celular',     'expense',   50.00, cat_assinaturas,      v_agosto, '2026-08-10', 'pending', 'Plano celular'),
+    (v_user_id, 'Internet residencial', 'expense',   93.00, cat_assinaturas,      v_agosto, (v_agosto + (10 - 1)), 'pending', 'Provedor residencial'),
+    (v_user_id, 'Internet celular',     'expense',   50.00, cat_assinaturas,      v_agosto, (v_agosto + (10 - 1)), 'pending', 'Plano celular'),
 
     -- Saídas — Moradia
-    (v_user_id, 'Condomínio',           'expense',  260.00, cat_moradia,          v_agosto, '2026-08-10', 'pending', 'Taxa condominial'),
-    (v_user_id, 'Financiamento entrada','expense',  239.80, cat_financiamento,    v_agosto, '2026-08-15', 'pending', 'Parcela entrada imóvel'),
-    (v_user_id, 'Taxa de obra',         'expense',  487.73, cat_moradia,          v_agosto, '2026-08-15', 'pending', 'Taxa de obra do condomínio')
+    (v_user_id, 'Condomínio',           'expense',  260.00, cat_moradia,          v_agosto, (v_agosto + (10 - 1)), 'pending', 'Taxa condominial'),
+    (v_user_id, 'Financiamento entrada','expense',  239.80, cat_financiamento,    v_agosto, (v_agosto + (15 - 1)), 'pending', 'Parcela entrada imóvel'),
+    (v_user_id, 'Taxa de obra',         'expense',  487.73, cat_moradia,          v_agosto, (v_agosto + (15 - 1)), 'pending', 'Taxa de obra do condomínio')
 ;
 
 RAISE NOTICE '✅ Seed concluído! Categorias e lançamentos de demonstração inseridos para o usuário %', v_user_id;
