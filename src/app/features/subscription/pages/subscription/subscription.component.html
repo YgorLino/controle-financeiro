@@ -1,7 +1,6 @@
 <div class="subscription-container fade-up">
   <div class="subscription-header">
-    <mat-icon class="logo-icon" *ngIf="!accessService.isTrial()">account_balance_wallet</mat-icon>
-    <mat-icon class="logo-icon" *ngIf="accessService.isTrial()" style="color: #10B981">card_giftcard</mat-icon>
+    <app-logo [size]="40" class="logo-icon" />
     
     <h1 *ngIf="accessService.isTrial()">Seu teste grátis está ativo</h1>
     <p *ngIf="accessService.isTrial()">Você pode utilizar todos os recursos. Assine agora e continue sem interrupções após o fim do teste.</p>

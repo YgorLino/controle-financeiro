@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { AuthService } from '../../../../core/services/auth.service';
+import { LogoComponent } from '../../../../shared/components/logo/logo.component';
 
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [LogoComponent, CommonModule, RouterModule],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss'
 })
@@ -22,10 +23,10 @@ export class LandingPageComponent implements OnInit {
   activeDemoTab: 'visao' | 'movimentacoes' | 'recorrencias' | 'categorias' = 'visao';
 
   ngOnInit() {
-    this.titleService.setTitle('Controle Financeiro | Organize sua vida financeira');
-    this.metaService.updateTag({ name: 'description', content: 'Controle entradas, despesas, contas e recorrências em um painel simples. Experimente gratuitamente por 3 dias, sem cartão.' });
-    this.metaService.updateTag({ property: 'og:title', content: 'Controle Financeiro | Organize sua vida financeira' });
-    this.metaService.updateTag({ property: 'og:description', content: 'Controle entradas, despesas, contas e recorrências em um painel simples. Experimente gratuitamente por 3 dias, sem cartão.' });
+    this.titleService.setTitle('Meus Pregos — Cada real no seu lugar');
+    this.metaService.updateTag({ name: 'description', content: 'Controle suas entradas, saídas, contas e parcelas num painel simples. Cada real no seu lugar. Teste grátis por 3 dias.' });
+    this.metaService.updateTag({ property: 'og:title', content: 'Meus Pregos — Cada real no seu lugar' });
+    this.metaService.updateTag({ property: 'og:description', content: 'Controle suas entradas, saídas, contas e parcelas num painel simples. Cada real no seu lugar. Teste grátis por 3 dias.' });
 
     if (typeof window !== 'undefined') {
       window.addEventListener('scroll', () => {

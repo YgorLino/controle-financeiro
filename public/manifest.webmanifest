@@ -1,0 +1,17 @@
+{
+  "name": "Meus Pregos",
+  "short_name": "Meus Pregos",
+  "description": "Cada real no seu lugar.",
+  "lang": "pt-BR",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#1F1B17",
+  "background_color": "#1F1B17",
+  "icons": [
+    { "src": "assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/brand/meuspregos-icone-app.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

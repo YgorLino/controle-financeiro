@@ -17,6 +17,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ThemeService } from '../../core/services/theme.service';
 
 import { AccessService } from '../../core/services/access.service';
+import { LogoComponent } from '../../shared/components/logo/logo.component';
 
 interface NavItem {
   path: string;
@@ -29,7 +30,7 @@ interface NavItem {
   selector: 'app-main-layout',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [LogoComponent, 
     CommonModule, RouterOutlet, RouterLink, RouterLinkActive,
     MatSidenavModule, MatToolbarModule, MatIconModule, MatButtonModule,
     MatListModule, MatMenuModule, MatTooltipModule, MatDividerModule
@@ -62,7 +63,7 @@ export class MainLayoutComponent {
   userName = () => this.auth.profile()?.name ?? 'Usuário';
   userEmail = () => this.auth.profile()?.email ?? '';
   userInitial = () => (this.auth.profile()?.name ?? 'U').charAt(0).toUpperCase();
-  isDark = () => this.themeService.theme() === 'dark';
+  isDark = () => this.themeService.isDark();
 
   // Helper getters for template
   get isTrial() { return this.accessService.isTrial(); }

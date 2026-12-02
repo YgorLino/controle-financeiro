@@ -1,9 +1,8 @@
 <!-- src/app/features/public/pages/landing/landing.component.html -->
 <header class="header" [class.scrolled]="isScrolled">
   <div class="header-container">
-    <a href="/" class="logo">
-      <span class="icon material-icons-outlined">account_balance_wallet</span>
-      Controle Financeiro
+    <a href="/" class="logo" aria-label="Meus Pregos, página inicial">
+      <app-logo [size]="32" />
     </a>
 
     <nav class="nav-desktop">
@@ -332,9 +331,8 @@
 <footer class="footer">
   <div class="footer-grid">
     <div class="brand">
-      <a href="/" class="logo">
-        <span class="icon material-icons-outlined">account_balance_wallet</span>
-        Controle Financeiro
+      <a href="/" class="logo" aria-label="Meus Pregos, página inicial">
+        <app-logo [size]="32" variant="escuro" />
       </a>
       <p>A ferramenta mais simples e direta para você assumir o controle do seu dinheiro sem complicação.</p>
     </div>
@@ -360,7 +358,7 @@
   
   <div class="footer-bottom">
     <div class="copyright">
-      &copy; {{ currentYear }} Controle Financeiro. Todos os direitos reservados.
+      &copy; {{ currentYear }} Meus Pregos. Todos os direitos reservados.
     </div>
     <div class="links">
       <a href="#">Termos de Uso</a>

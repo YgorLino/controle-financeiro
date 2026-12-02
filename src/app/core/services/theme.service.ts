@@ -4,17 +4,29 @@ import { DOCUMENT } from '@angular/common';
 
 export type Theme = 'light' | 'dark' | 'system';
 
+/**
+ * Aplica o tema escolhido em Configurações (Claro/Escuro/Sistema).
+ * Os tokens da marca reagem a `data-theme="dark"` no <html>.
+ */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
+  private readonly media = window.matchMedia('(prefers-color-scheme: dark)');
   private readonly _theme = signal<Theme>(this.getSavedTheme());
+  private readonly _systemDark = signal(this.media.matches);
+  private readonly _isDark = signal(false);
 
   readonly theme = this._theme.asReadonly();
+  /** Tema efetivamente aplicado (resolve "Sistema"). */
+  readonly isDark = this._isDark.asReadonly();
 
   constructor() {
+    this.media.addEventListener('change', e => this._systemDark.set(e.matches));
     effect(() => {
-      this.applyTheme(this._theme());
-    });
+      const theme = this._theme();
+      const isDark = theme === 'dark' || (theme === 'system' && this._systemDark());
+      this.applyTheme(isDark);
+    }, { allowSignalWrites: true });
   }
 
   setTheme(theme: Theme): void {
@@ -26,10 +38,11 @@ export class ThemeService {
     return (localStorage.getItem('cm-theme') as Theme) ?? 'light';
   }
 
-  private applyTheme(theme: Theme): void {
+  private applyTheme(isDark: boolean): void {
+    this._isDark.set(isDark);
+    this.document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    // Classes legadas, usadas por estilos ainda não migrados (removidas na fase 6).
     const body = this.document.body;
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = theme === 'dark' || (theme === 'system' && prefersDark);
     body.classList.toggle('dark-theme', isDark);
     body.classList.toggle('light-theme', !isDark);
   }

@@ -1,0 +1,67 @@
+// src/styles/_tokens.scss
+// Tokens da marca Meus Pregos (fonte: docs/marca/tokens.json).
+// Nenhum componente deve usar cor, fonte ou raio fixo: tudo sai daqui.
+
+:root {
+  color-scheme: light;
+
+  /* marca */
+  --verde: #0E7A4C;        /* botão primário, link, item ativo, foco, valores de ENTRADA */
+  --verde-forte: #0B6640;  /* hover/pressed */
+  --verde-suave: #E2F4EA;  /* fundo de item ativo, seleção, chip Pago/Recebido */
+  --verde-cedula: #13A065; /* verde da nota no logo e em ilustrações grandes. Nunca texto */
+  --latao: #C99A2E;        /* acento dourado, nunca texto pequeno */
+  --texto-sobre-verde: #FFFFFF;
+
+  /* neutros quentes */
+  --grafite: #1F1B17;      /* texto principal, valores de saída */
+  --aco: #5E646C;          /* texto secundário */
+  --papel: #F7F4EF;        /* fundo da página */
+  --superficie: #FFFFFF;   /* cards, modais, campos */
+  --superficie-2: #F1ECE4; /* hover de linha, grupos de filtro */
+  --borda: #E6DFD5;        /* bordas 1px */
+  --borda-forte: #8C847A;  /* borda de campo (3:1) */
+  --ferro: #1F1B17;        /* barra lateral, painel escuro do login */
+  --ferro-texto: #D9D2C8;  /* texto sobre ferro */
+  --ferro-titulo: #F4EFE8; /* assinatura e títulos sobre ferro */
+  --verde-no-ferro: #3DCB8A;
+
+  /* semântica */
+  --entrada: var(--verde);
+  --entrada-suave: var(--verde-suave);
+  --saida: var(--grafite);
+  --alerta: #8F5B0A;   --alerta-suave: #FDF1D8;
+  --perigo: #B3261E;   --perigo-suave: #FBE4E1;
+
+  /* gráficos e cores de categoria (nesta ordem) */
+  --cat-1: #0E7A4C; --cat-2: #2F6690; --cat-3: #C99A2E; --cat-4: #B04A14; --cat-5: #7A4E7E; --cat-6: #8A8178;
+
+  /* forma */
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px; --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --space-8: 32px; --space-12: 48px; --space-24: 96px;
+  --shadow-card: 0 1px 2px rgba(31,27,23,.06);
+  --shadow-pop: 0 12px 32px rgba(31,27,23,.14);
+  --altura-controle: 44px;
+
+  /* movimento */
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --dur: 180ms;
+
+  /* tipografia */
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --verde: #3DCB8A; --verde-forte: #6FDCA8; --verde-suave: #12301F; --latao: #E0B65A;
+  --texto-sobre-verde: #0F0D0B;
+  --grafite: #F4EFE8; --aco: #A9A39A; --papel: #16130F; --superficie: #211D18; --superficie-2: #2A251F;
+  --borda: #3A332B; --borda-forte: #7A7268; --ferro: #0F0D0B; --ferro-texto: #D9D2C8;
+  --alerta: #F0B95A; --alerta-suave: #3A2C12;
+  --perigo: #FF8A80; --perigo-suave: #3D1A17;
+  --cat-1: #3DCB8A; --cat-2: #6FA8D6; --cat-3: #E0B65A; --cat-4: #F07A3E; --cat-5: #B88BBC; --cat-6: #A9A39A;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.4); --shadow-pop: 0 12px 32px rgba(0,0,0,.5);
+}

@@ -9,12 +9,13 @@ import { SubscriptionService, PixPaymentResponse } from '../../../../core/servic
 import { NotificationService } from '../../../../core/services/notification.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { AccessService } from '../../../../core/services/access.service';
+import { LogoComponent } from '../../../../shared/components/logo/logo.component';
 
 @Component({
   selector: 'app-subscription',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [LogoComponent, 
     CommonModule,
     MatCardModule,
     MatButtonModule,

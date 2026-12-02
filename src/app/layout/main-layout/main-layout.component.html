@@ -8,13 +8,9 @@
         class="sidenav">
 
         <div class="sidenav-header">
-          <div class="brand">
-            <span class="brand-icon"><mat-icon>account_balance_wallet</mat-icon></span>
-            <div class="brand-text">
-              <span class="brand-name">Controle Financeiro</span>
-              <span class="brand-tag">seu dinheiro em ordem</span>
-            </div>
-          </div>
+          <a class="brand" routerLink="/dashboard" aria-label="Meus Pregos, início">
+            <app-logo variant="escuro" [size]="32" />
+          </a>
         </div>
 
         <nav class="sidenav-nav">
@@ -88,8 +84,7 @@
             <mat-icon>menu</mat-icon>
           </button>
           <span class="toolbar-title">
-            <span class="toolbar-logo"><mat-icon>account_balance_wallet</mat-icon></span>
-            Controle Financeiro
+            <app-logo [size]="28" />
           </span>
           <span class="spacer"></span>
           <button mat-icon-button (click)="toggleTheme()" matTooltip="Alternar tema">
