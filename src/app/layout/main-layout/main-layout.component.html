@@ -1,111 +1,138 @@
-<mat-sidenav-container class="layout-container">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-      <!-- Sidebar -->
-      <mat-sidenav
-        #sidenav
-        [mode]="isMobile() ? 'over' : 'side'"
-        [opened]="!isMobile()"
-        class="sidenav">
+<mat-sidenav-container class="layout">
 
-        <div class="sidenav-header">
-          <a class="brand" routerLink="/dashboard" aria-label="Meus Pregos, início">
-            <app-logo variant="escuro" [size]="32" />
-          </a>
-        </div>
+  @if (!isMobile()) {
+    <mat-sidenav mode="side" opened class="lateral" [disableClose]="true">
+      <div class="lateral-topo">
+        <a class="marca" routerLink="/dashboard" [queryParams]="mesParams()" aria-label="Meus Pregos, início">
+          <app-logo variant="escuro" [size]="32" />
+        </a>
 
-        <nav class="sidenav-nav">
-          <span class="nav-section">Menu</span>
-          <mat-nav-list>
-            <a
-              mat-list-item
-              *ngFor="let item of navItems"
-              [routerLink]="item.path"
-              routerLinkActive="active-link"
-              [routerLinkActiveOptions]="{ exact: false }"
-              (click)="isMobile() && sidenav.close()">
-              <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-              <span matListItemTitle>{{ item.label }}</span>
-            </a>
-          </mat-nav-list>
-        </nav>
+        <button mat-flat-button color="primary" type="button" class="novo" (click)="novoLancamento()">
+          <mat-icon>add</mat-icon>
+          Novo lançamento
+          <kbd aria-hidden="true">N</kbd>
+        </button>
+      </div>
 
-        <div class="sidenav-footer">
-          <mat-divider />
-          <div class="user-info" [matMenuTriggerFor]="userMenu">
-            <div class="user-avatar">
-              {{ userInitial() }}
-            </div>
-            <div class="user-details">
-              <span class="user-name">
-                {{ userName() }}
-                <span class="trial-badge-small" *ngIf="isTrial">Teste grátis</span>
-              </span>
-              <span class="user-email">{{ userEmail() }}</span>
-            </div>
-            <mat-icon class="expand-icon">expand_more</mat-icon>
-          </div>
-
-          <mat-menu #userMenu="matMenu">
-            <button mat-menu-item routerLink="/settings">
-              <mat-icon>settings</mat-icon>
-              Configurações
-            </button>
-            <button mat-menu-item (click)="toggleTheme()">
-              <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
-              {{ isDark() ? 'Modo claro' : 'Modo escuro' }}
-            </button>
-            <mat-divider />
-            <button mat-menu-item (click)="signOut()" class="logout-btn">
-              <mat-icon>logout</mat-icon>
-              Sair
-            </button>
-          </mat-menu>
-        </div>
-      </mat-sidenav>
-
-      <!-- Main content -->
-      <mat-sidenav-content class="main-content">
-        
-        <!-- Trial Banner -->
-        <div class="trial-banner" *ngIf="isTrial" [class.warning]="isTrialWarning" aria-live="polite">
-          <div class="banner-content">
-            <span class="material-icons-outlined">info</span>
-            <div class="banner-text">
-              <strong>Você está no período grátis.</strong> Restam {{ trialTimeRemaining }} para testar todos os recursos.
-              <span class="hide-mobile">Nenhuma cobrança será realizada automaticamente.</span>
-            </div>
-          </div>
-          <a routerLink="/subscription" mat-stroked-button class="banner-btn">Assinar agora</a>
-        </div>
-
-        <!-- Mobile topbar -->
-        <mat-toolbar class="mobile-toolbar" *ngIf="isMobile()">
-          <button mat-icon-button (click)="sidenav.toggle()">
-            <mat-icon>menu</mat-icon>
-          </button>
-          <span class="toolbar-title">
-            <app-logo [size]="28" />
-          </span>
-          <span class="spacer"></span>
-          <button mat-icon-button (click)="toggleTheme()" matTooltip="Alternar tema">
-            <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
-          </button>
-        </mat-toolbar>
-
-        <div class="page-content">
-          <router-outlet />
-        </div>
-
-        <!-- Navegação inferior (mobile) -->
-        <nav class="bottom-nav" *ngIf="isMobile()" aria-label="Navegação principal">
-          <a *ngFor="let item of bottomNavItems"
+      <nav class="menu" aria-label="Navegação principal">
+        @for (item of navItems; track item.path) {
+          <a class="menu-item"
              [routerLink]="item.path"
-             routerLinkActive="active"
-             class="bottom-nav-item">
-            <mat-icon>{{ item.icon }}</mat-icon>
-            <span>{{ item.short ?? item.label }}</span>
+             [queryParams]="item.mes ? mesParams() : null"
+             routerLinkActive="ativo"
+             #rla="routerLinkActive"
+             [attr.aria-current]="rla.isActive ? 'page' : null">
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span>{{ item.label }}</span>
           </a>
-        </nav>
-      </mat-sidenav-content>
+        }
+      </nav>
 
-    </mat-sidenav-container>
+      <div class="usuario">
+        <button type="button" class="usuario-cartao" [matMenuTriggerFor]="menuUsuario" aria-label="Abrir menu da conta">
+          <span class="avatar" aria-hidden="true">{{ userInitial() }}</span>
+          <span class="usuario-dados">
+            <span class="usuario-nome">{{ userName() }}</span>
+            <span class="usuario-email">{{ userEmail() }}</span>
+          </span>
+          <mat-icon aria-hidden="true" class="usuario-seta">unfold_more</mat-icon>
+        </button>
+        @if (planoStatus()) {
+          <a class="plano" routerLink="/subscription">{{ planoStatus() }}</a>
+        }
+      </div>
+    </mat-sidenav>
+  }
+
+  <mat-sidenav-content class="principal">
+    @if (isMobile()) {
+      <header class="topo-mobile">
+        <a routerLink="/dashboard" [queryParams]="mesParams()" aria-label="Meus Pregos, início">
+          <app-logo [size]="28" />
+        </a>
+        <button mat-icon-button type="button" [matMenuTriggerFor]="menuUsuario" aria-label="Abrir menu da conta">
+          <span class="avatar avatar-pequeno" aria-hidden="true">{{ userInitial() }}</span>
+        </button>
+      </header>
+    }
+
+    @if (isTrial()) {
+      <div class="aviso-teste" [class.urgente]="isTrialWarning()" role="status">
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+        <p>
+          <strong>Teste grátis:</strong> faltam {{ trialTimeRemaining() }}.
+          <span class="so-desktop">Nenhuma cobrança automática.</span>
+        </p>
+        <a routerLink="/subscription" class="aviso-link">Ver planos</a>
+      </div>
+    }
+
+    <main id="conteudo" class="conteudo" tabindex="-1">
+      <router-outlet />
+    </main>
+
+    @if (isMobile()) {
+      <nav class="barra-inferior" aria-label="Navegação principal">
+        <a routerLink="/dashboard" [queryParams]="mesParams()" routerLinkActive="ativo" #r1="routerLinkActive"
+           [attr.aria-current]="r1.isActive ? 'page' : null">
+          <mat-icon aria-hidden="true">home</mat-icon><span>Início</span>
+        </a>
+        <a routerLink="/transactions" [queryParams]="mesParams()" routerLinkActive="ativo" #r2="routerLinkActive"
+           [attr.aria-current]="r2.isActive ? 'page' : null">
+          <mat-icon aria-hidden="true">receipt_long</mat-icon><span>Movimentações</span>
+        </a>
+        <button type="button" class="mais-central" (click)="novoLancamento()" aria-label="Novo lançamento">
+          <mat-icon aria-hidden="true">add</mat-icon>
+        </button>
+        <a routerLink="/recurring" [queryParams]="mesParams()" routerLinkActive="ativo" #r3="routerLinkActive"
+           [attr.aria-current]="r3.isActive ? 'page' : null">
+          <mat-icon aria-hidden="true">event_repeat</mat-icon><span>Recorrências</span>
+        </a>
+        <button type="button" [matMenuTriggerFor]="menuMais" aria-label="Mais opções">
+          <mat-icon aria-hidden="true">more_horiz</mat-icon><span>Mais</span>
+        </button>
+      </nav>
+    }
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+<mat-menu #menuUsuario="matMenu" xPosition="after" yPosition="above">
+  <div class="menu-cabecalho" mat-menu-item disabled>
+    <span class="menu-nome">{{ userName() }}</span>
+    <span class="menu-plano">{{ planoStatus() }}</span>
+  </div>
+  <mat-divider />
+  <a mat-menu-item routerLink="/settings">
+    <mat-icon>settings</mat-icon>Configurações
+  </a>
+  <button mat-menu-item [matMenuTriggerFor]="menuTema">
+    <mat-icon>{{ isDark() ? 'dark_mode' : 'light_mode' }}</mat-icon>Tema
+  </button>
+  <mat-divider />
+  <button mat-menu-item (click)="signOut()" class="sair">
+    <mat-icon>logout</mat-icon>Sair
+  </button>
+</mat-menu>
+
+<mat-menu #menuTema="matMenu">
+  <button mat-menu-item (click)="setTheme('light')" [attr.aria-checked]="theme() === 'light'" role="menuitemradio">
+    <mat-icon>light_mode</mat-icon>Claro @if (theme() === 'light') { <mat-icon class="marcado">check</mat-icon> }
+  </button>
+  <button mat-menu-item (click)="setTheme('dark')" [attr.aria-checked]="theme() === 'dark'" role="menuitemradio">
+    <mat-icon>dark_mode</mat-icon>Escuro @if (theme() === 'dark') { <mat-icon class="marcado">check</mat-icon> }
+  </button>
+  <button mat-menu-item (click)="setTheme('system')" [attr.aria-checked]="theme() === 'system'" role="menuitemradio">
+    <mat-icon>contrast</mat-icon>Sistema @if (theme() === 'system') { <mat-icon class="marcado">check</mat-icon> }
+  </button>
+</mat-menu>
+
+<mat-menu #menuMais="matMenu" yPosition="above">
+  <a mat-menu-item routerLink="/categories"><mat-icon>sell</mat-icon>Categorias</a>
+  <a mat-menu-item routerLink="/settings"><mat-icon>settings</mat-icon>Configurações</a>
+  <a mat-menu-item routerLink="/subscription"><mat-icon>workspace_premium</mat-icon>Plano e assinatura</a>
+  <button mat-menu-item [matMenuTriggerFor]="menuTema"><mat-icon>contrast</mat-icon>Tema</button>
+  <mat-divider />
+  <button mat-menu-item (click)="signOut()" class="sair"><mat-icon>logout</mat-icon>Sair</button>
+</mat-menu>

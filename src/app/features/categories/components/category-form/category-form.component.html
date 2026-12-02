@@ -1,77 +1,62 @@
-<div class="form-dialog">
-  <div class="dialog-header">
-    <div class="header-title">
-      <mat-icon>category</mat-icon>
-      <h2>{{ isEdit ? 'Editar categoria' : 'Nova categoria' }}</h2>
-    </div>
-    <button mat-icon-button class="close-btn" mat-dialog-close tabindex="-1">
+<div class="dlg">
+  <header class="dlg-cabecalho">
+    <h2 mat-dialog-title>{{ isEdit ? 'Editar categoria' : 'Nova categoria' }}</h2>
+    <button mat-icon-button mat-dialog-close type="button" aria-label="Fechar">
       <mat-icon>close</mat-icon>
     </button>
-  </div>
+  </header>
 
-  <mat-dialog-content class="dialog-content">
-        <form [formGroup]="form" id="category-form">
-          <mat-form-field appearance="outline">
-            <mat-label>Nome *</mat-label>
-            <input matInput formControlName="name" placeholder="Ex: Alimentação, Salário..." maxlength="30">
-            <mat-error *ngIf="form.get('name')?.hasError('required')">Informe o nome da categoria.</mat-error>
-            <mat-error *ngIf="form.get('name')?.hasError('maxlength')">No máximo 30 caracteres.</mat-error>
-          </mat-form-field>
+  <mat-dialog-content class="dlg-corpo">
+    <form [formGroup]="form" (ngSubmit)="onSave()" id="category-form" novalidate>
+      <div class="previa" aria-hidden="true">
+        <span class="previa-icone" [style.background]="'color-mix(in srgb, ' + colors[corSelecionada()].token + ' 14%, transparent)'"
+              [style.color]="colors[corSelecionada()].token">
+          <mat-icon>{{ icone() }}</mat-icon>
+        </span>
+        <span class="previa-nome">{{ form.controls.name.value || 'Nome da categoria' }}</span>
+      </div>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Tipo *</mat-label>
-            <mat-select formControlName="transaction_type">
-              <mat-option value="income">Entrada</mat-option>
-              <mat-option value="expense">Saída</mat-option>
-              <mat-option value="both">Ambos</mat-option>
-            </mat-select>
-            <mat-error>Selecione o tipo.</mat-error>
-          </mat-form-field>
+      <label class="campo-rotulo" for="cat-nome">Nome</label>
+      <mat-form-field appearance="outline" class="dlg-campo">
+        <input matInput id="cat-nome" formControlName="name" maxlength="30" placeholder="Ex.: Mercado" cdkFocusInitial>
+        <mat-error>Dê um nome de até 30 letras.</mat-error>
+      </mat-form-field>
 
-          <!-- Color picker -->
-          <div class="color-section">
-            <label class="color-label">Cor da categoria</label>
-            <div class="color-preview" [style.background]="form.get('color')?.value">
-              <mat-icon style="color: white; margin-right: 4px;">{{ form.get('icon')?.value }}</mat-icon>
-              <span>{{ form.get('name')?.value || 'Categoria' }}</span>
-            </div>
-            <div class="color-grid">
-              <button
-                *ngFor="let c of colors"
-                type="button"
-                class="color-swatch"
-                [class.selected]="form.get('color')?.value === c"
-                [style.background]="c"
-                (click)="selectColor(c)"
-                [attr.title]="c">
-              </button>
-            </div>
-          </div>
+      <span class="campo-rotulo" id="cat-tipo">Usada em</span>
+      <div class="segmentado largo bloco" role="radiogroup" aria-labelledby="cat-tipo">
+        <button type="button" role="radio" [attr.aria-checked]="tipo() === 'expense'" (click)="setTipo('expense')">Saídas</button>
+        <button type="button" role="radio" [attr.aria-checked]="tipo() === 'income'" (click)="setTipo('income')">Entradas</button>
+        <button type="button" role="radio" [attr.aria-checked]="tipo() === 'both'" (click)="setTipo('both')">As duas</button>
+      </div>
 
-          <!-- Icon picker -->
-          <div class="icon-section">
-            <label class="icon-label">Ícone</label>
-            <div class="icon-grid">
-              <button
-                *ngFor="let i of icons"
-                type="button"
-                class="icon-swatch"
-                [class.selected]="form.get('icon')?.value === i"
-                (click)="selectIcon(i)"
-                [attr.title]="i">
-                <mat-icon>{{ i }}</mat-icon>
-              </button>
-            </div>
-          </div>
-        </form>
-      </mat-dialog-content>
+      <span class="campo-rotulo" id="cat-cor">Cor</span>
+      <div class="cores bloco" role="radiogroup" aria-labelledby="cat-cor">
+        @for (c of colors; track c.hex; let i = $index) {
+          <button type="button" role="radio" class="cor" [style.background]="c.token"
+                  [attr.aria-checked]="corSelecionada() === i" [attr.aria-label]="c.name"
+                  (click)="selectColor(i)">
+            @if (corSelecionada() === i) { <mat-icon aria-hidden="true">check</mat-icon> }
+          </button>
+        }
+      </div>
 
-      <mat-dialog-actions align="end" class="dialog-actions">
-        <button mat-button mat-dialog-close>Cancelar</button>
-        <button mat-flat-button color="primary" (click)="onSave()" [disabled]="loading()">
-          <mat-spinner *ngIf="loading()" diameter="18"></mat-spinner>
-          <mat-icon *ngIf="!loading()">save</mat-icon>
-          {{ isEdit ? 'Atualizar' : 'Criar' }}
-        </button>
-      </mat-dialog-actions>
-    </div>
+      <span class="campo-rotulo" id="cat-icone">Ícone</span>
+      <div class="icones" role="radiogroup" aria-labelledby="cat-icone">
+        @for (ic of icons; track ic.icone) {
+          <button type="button" role="radio" class="icone" [attr.aria-checked]="icone() === ic.icone"
+                  [attr.aria-label]="ic.rotulo" [title]="ic.rotulo" (click)="selectIcon(ic.icone)">
+            <mat-icon aria-hidden="true">{{ ic.icone }}</mat-icon>
+          </button>
+        }
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dlg-acoes">
+    <button mat-button mat-dialog-close type="button" [disabled]="loading()">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit" form="category-form" [disabled]="loading()">
+      @if (loading()) { <mat-spinner diameter="18" aria-label="Salvando"></mat-spinner> }
+      @else { {{ isEdit ? 'Salvar alterações' : 'Criar categoria' }} }
+    </button>
+  </mat-dialog-actions>
+</div>

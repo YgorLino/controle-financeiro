@@ -1,28 +1,48 @@
-.month-selector {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--cm-surface);
-      border: 1px solid var(--cm-border);
-      border-radius: var(--cm-radius);
-      padding: 4px 8px;
-    }
-    .month-label {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      min-width: 160px;
-      justify-content: center;
-    }
-    .month-name {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--cm-text);
-      letter-spacing: -.01em;
-    }
-    .today-btn {
-      width: 28px !important;
-      height: 28px !important;
-      opacity: .6;
-      mat-icon { font-size: 16px !important; }
-    }
+:host { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+.pilula {
+  display: inline-flex;
+  align-items: center;
+  height: var(--altura-controle);
+  padding: 0 4px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+}
+
+.seta {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  background: transparent; color: var(--aco);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  &:hover { background: var(--superficie-2); color: var(--grafite); }
+}
+
+.mes {
+  min-width: 132px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--grafite);
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
+}
+
+.hoje {
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--verde);
+  font: 600 13px/1 var(--font-sans);
+  cursor: pointer;
+  &:hover { background: var(--verde-suave); }
+}
+
+@media (max-width: 600px) {
+  .mes { min-width: 116px; font-size: 14px; }
+}

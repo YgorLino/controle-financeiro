@@ -1,8 +1,9 @@
 // src/app/features/transactions/components/transaction-form/transaction-form.component.ts
 import {
-  Component, ChangeDetectionStrategy, inject, signal, OnInit, Inject
+  Component, ChangeDetectionStrategy, inject, signal, computed, OnInit
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef, MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -16,6 +17,10 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { RecurringTransactionService } from '../../../../core/services/recurring-transaction.service';
+import { categoryColor } from '../../../../shared/utils/category-color.utils';
+import { formatBRL } from '../../../../shared/components/money/money.component';
 import { TransactionService } from '../../../../core/services/transaction.service';
 import { CategoryService } from '../../../../core/services/category.service';
 import { NotificationService } from '../../../../core/services/notification.service';
@@ -23,6 +28,8 @@ import { Transaction, TransactionStatus, TransactionType } from '../../../../cor
 import { Category } from '../../../../core/models/category.model';
 import { CategoryFormComponent } from '../../../categories/components/category-form/category-form.component';
 import { format, startOfMonth } from 'date-fns';
+
+const FORMATO = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export interface TransactionFormDialogData {
   transaction?: Transaction;
@@ -39,7 +46,7 @@ export interface TransactionFormDialogData {
     MatFormFieldModule, MatInputModule, MatSelectModule,
     MatButtonModule, MatIconModule, MatDatepickerModule,
     MatNativeDateModule, MatProgressSpinnerModule,
-    MatCheckboxModule, MatChipsModule, MatDividerModule
+    MatCheckboxModule, MatChipsModule, MatDividerModule, MatTooltipModule
   ],
   templateUrl: './transaction-form.component.html',
   styleUrl: './transaction-form.component.scss'
@@ -51,6 +58,15 @@ export class TransactionFormComponent implements OnInit {
   private readonly notify = inject(NotificationService);
   private readonly fb = inject(FormBuilder);
   private readonly dialog = inject(MatDialog);
+  private readonly recurringService = inject(RecurringTransactionService);
+
+  readonly categoryColor = categoryColor;
+  readonly formatBRL = formatBRL;
+  /** Texto exibido no campo de valor (máscara R$). */
+  readonly valorTexto = signal('');
+  /** Como o lançamento se repete (só na criação). */
+  readonly repeticao = signal<'nao' | 'mensal' | 'parcelado'>('nao');
+  readonly parcelas = signal(2);
 
   readonly data: TransactionFormDialogData = inject(MAT_DIALOG_DATA) ?? {};
 
@@ -73,6 +89,36 @@ export class TransactionFormComponent implements OnInit {
     notes: ['']
   });
 
+  readonly tipoAtual = toSignal(this.form.controls.transaction_type.valueChanges, { initialValue: this.form.controls.transaction_type.value });
+  readonly valorAtual = toSignal(this.form.controls.amount.valueChanges, { initialValue: null as number | null });
+  readonly valorParcela = computed(() => {
+    const v = Number(this.valorAtual()) || 0;
+    return v / Math.max(1, this.parcelas());
+  });
+
+  setTipo(tipo: TransactionType): void {
+    if (this.form.controls.transaction_type.value === tipo) return;
+    this.form.patchValue({ transaction_type: tipo });
+    this.onTypeChange();
+  }
+
+  /** Máscara de moeda: os dígitos digitados viram centavos. */
+  onValorInput(ev: Event): void {
+    const el = ev.target as HTMLInputElement;
+    const digitos = el.value.replace(/\D/g, '').slice(0, 11);
+    const numero = digitos ? Number(digitos) / 100 : null;
+    this.form.controls.amount.setValue(numero);
+    this.form.controls.amount.markAsDirty();
+    const texto = numero === null ? '' : FORMATO.format(numero);
+    this.valorTexto.set(texto);
+    el.value = texto;
+  }
+
+  setParcelas(v: string): void {
+    const n = Math.round(Number(v));
+    this.parcelas.set(Number.isFinite(n) ? Math.min(120, Math.max(2, n)) : 2);
+  }
+
   async ngOnInit(): Promise<void> {
     await Promise.all([
       this.categoryService.loadCategories()
@@ -93,6 +139,7 @@ export class TransactionFormComponent implements OnInit {
         notes: t.notes ?? ''
       });
       this.updateAvailableCategories();
+      this.valorTexto.set(FORMATO.format(Number(t.amount) || 0));
       this.showPaymentDate.set(t.status === 'paid');
     } else if (this.data.defaultMonth) {
       this.form.patchValue({
@@ -143,8 +190,10 @@ export class TransactionFormComponent implements OnInit {
 
   openCategoryForm(): void {
     const dialogRef = this.dialog.open(CategoryFormComponent, {
-      width: '400px',
-      maxWidth: '98vw'
+      width: '440px',
+      maxWidth: '96vw',
+      panelClass: 'mp-dialog',
+      data: { defaultType: this.form.get('transaction_type')?.value }
     });
 
     dialogRef.afterClosed().subscribe((newCategoryId: any) => {
@@ -182,17 +231,40 @@ export class TransactionFormComponent implements OnInit {
         is_recurring: false
       };
 
+      const repeticao = this.repeticao();
       if (this.isEdit && this.data.transaction) {
         await this.transactionService.updateTransaction(this.data.transaction.id, payload);
-        this.notify.success('Movimentação atualizada com sucesso.');
-      } else {
+        this.notify.success('Lançamento atualizado.');
+      } else if (repeticao === 'nao') {
         await this.transactionService.createTransaction(payload);
-        this.notify.success('Movimentação cadastrada com sucesso.');
+        this.notify.success('Lançamento salvo.');
+      } else {
+        // Repetir/parcelar usa as recorrências que o app já tem.
+        const diaVenc = v.due_date_obj ? (v.due_date_obj as Date).getDate() : 10;
+        const base = {
+          transaction_type: payload.transaction_type,
+          frequency: 'monthly' as const,
+          description: payload.description,
+          due_day: Math.min(28, Math.max(1, diaVenc)),
+          category_id: payload.category_id,
+          start_date: referenceMonth,
+          end_date: null,
+          notes: payload.notes
+        };
+        if (repeticao === 'parcelado') {
+          const n = this.parcelas();
+          await this.recurringService.create({ ...base, recurrence_type: 'installment', installments: n, amount: payload.amount / n });
+          this.notify.success(`Compra parcelada em ${n}x salva.`);
+        } else {
+          await this.recurringService.create({ ...base, recurrence_type: 'subscription', installments: null, amount: payload.amount });
+          await this.recurringService.generateForMonth(referenceMonth);
+          this.notify.success('Lançamento salvo. Ele vai se repetir todo mês.');
+        }
       }
 
       this.dialogRef.close(true);
     } catch (err: any) {
-      this.notify.error(err?.message ?? 'Não foi possível salvar a movimentação.');
+      this.notify.error(err?.message ?? 'Não foi possível salvar o lançamento. Tente de novo.');
     } finally {
       this.loading.set(false);
     }

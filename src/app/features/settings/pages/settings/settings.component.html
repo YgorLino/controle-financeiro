@@ -1,176 +1,161 @@
-<div class="cm-page settings-page">
-      <div class="page-header">
-        <h1 class="page-title">Configurações</h1>
-        <p class="page-subtitle">Gerencie seu perfil e preferências</p>
+<div class="cm-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Configurações</h1>
+      <p class="page-subtitle">Seus dados, sua senha e o jeito do app.</p>
+    </div>
+  </header>
+
+  <!-- Perfil -->
+  <section class="secao" aria-labelledby="s-perfil">
+    <div class="secao-cabeca">
+      <h2 id="s-perfil">Perfil</h2>
+      <p>Como o Meus Pregos chama você.</p>
+    </div>
+    <form class="secao-corpo" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+      <div class="pessoa">
+        <span class="avatar" aria-hidden="true">{{ userInitial() }}</span>
+        @if (userSince()) { <span class="t-legenda">Com a gente desde {{ userSince() }}</span> }
       </div>
 
-      <div class="settings-grid">
+      <label class="campo-rotulo" for="cfg-nome">Nome</label>
+      <mat-form-field appearance="outline">
+        <input matInput id="cfg-nome" formControlName="name" autocomplete="name">
+        <mat-error>Informe seu nome.</mat-error>
+      </mat-form-field>
 
-        <!-- Perfil -->
-        <div class="cm-card settings-section">
-          <h2 class="cm-section-title">
-            <mat-icon>person</mat-icon>
-            Perfil
-          </h2>
+      <label class="campo-rotulo" for="cfg-email">E-mail</label>
+      <mat-form-field appearance="outline">
+        <input matInput id="cfg-email" formControlName="email" readonly aria-describedby="cfg-email-ajuda">
+        <mat-icon matSuffix aria-hidden="true">lock</mat-icon>
+      </mat-form-field>
+      <p class="campo-ajuda" id="cfg-email-ajuda">O e-mail é o seu login e não pode ser trocado por aqui.</p>
 
-          <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="settings-form">
-            <mat-form-field appearance="outline">
-              <mat-label>Nome completo</mat-label>
-              <input matInput formControlName="name">
-              <mat-error *ngIf="profileForm.get('name')?.hasError('required')">
-                Informe seu nome.
-              </mat-error>
-            </mat-form-field>
+      <div class="acoes">
+        @if (perfilAlterado()) {
+          <button mat-button type="button" (click)="descartarPerfil()">Descartar</button>
+        }
+        <button mat-flat-button color="primary" type="submit" [disabled]="!perfilAlterado() || profileLoading()">
+          @if (profileLoading()) { <mat-spinner diameter="18" aria-label="Salvando"></mat-spinner> } @else { Salvar }
+        </button>
+      </div>
+    </form>
+  </section>
 
-            <mat-form-field appearance="outline">
-              <mat-label>E-mail</mat-label>
-              <input matInput formControlName="email" readonly>
-              <mat-icon matSuffix matTooltip="O e-mail não pode ser alterado">lock</mat-icon>
-            </mat-form-field>
-
-            <div class="user-meta">
-              <div class="user-avatar-large">
-                {{ userInitial() }}
-              </div>
-              <div>
-                <p class="user-since">Usuário desde</p>
-                <p class="user-date">{{ userSince() }}</p>
-              </div>
-            </div>
-
-            <button mat-flat-button color="primary" type="submit"
-                    class="save-btn" [disabled]="profileLoading()">
-              <mat-spinner *ngIf="profileLoading()" diameter="18"></mat-spinner>
-              <mat-icon *ngIf="!profileLoading()">save</mat-icon>
-              Salvar perfil
-            </button>
-          </form>
+  <!-- Segurança -->
+  <section class="secao" aria-labelledby="s-seg">
+    <div class="secao-cabeca">
+      <h2 id="s-seg">Segurança</h2>
+      <p>Troque a senha quando quiser. Use pelo menos 6 caracteres.</p>
+    </div>
+    <form class="secao-corpo" [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
+      <label class="campo-rotulo" for="cfg-senha">Nova senha</label>
+      <mat-form-field appearance="outline">
+        <input matInput id="cfg-senha" [type]="showPwd() ? 'text' : 'password'" formControlName="newPassword"
+               autocomplete="new-password" aria-describedby="cfg-forca">
+        <button mat-icon-button matSuffix type="button" (click)="showPwd.set(!showPwd())"
+                [attr.aria-label]="showPwd() ? 'Esconder senha' : 'Mostrar senha'" [attr.aria-pressed]="showPwd()">
+          <mat-icon>{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error>A senha precisa ter pelo menos 6 caracteres.</mat-error>
+      </mat-form-field>
+      @if (forca() > 0) {
+        <div class="forca n{{ forca() }}" id="cfg-forca" aria-live="polite">
+          <span class="barras" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          <span>Senha {{ rotuloForca().toLowerCase() }}</span>
         </div>
+      }
 
-        <!-- Senha -->
-        <div class="cm-card settings-section">
-          <h2 class="cm-section-title">
-            <mat-icon>lock</mat-icon>
-            Alterar senha
-          </h2>
+      <label class="campo-rotulo" for="cfg-senha2">Repita a nova senha</label>
+      <mat-form-field appearance="outline">
+        <input matInput id="cfg-senha2" [type]="showPwd() ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password">
+      </mat-form-field>
+      @if (passwordForm.hasError('passwordMismatch') && passwordForm.controls.confirmPassword.touched) {
+        <p class="erro-texto" role="alert">As duas senhas não estão iguais.</p>
+      }
 
-          <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" class="settings-form">
-            <mat-form-field appearance="outline">
-              <mat-label>Nova senha</mat-label>
-              <input matInput [type]="showPwd() ? 'text' : 'password'"
-                     formControlName="newPassword">
-              <button mat-icon-button matSuffix type="button"
-                      (click)="showPwd.set(!showPwd())">
-                <mat-icon>{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
-              </button>
-              <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('minlength')">
-                Mínimo 6 caracteres.
-              </mat-error>
-            </mat-form-field>
+      <div class="acoes">
+        <button mat-flat-button color="primary" type="submit" [disabled]="passwordLoading() || !passwordForm.dirty">
+          @if (passwordLoading()) { <mat-spinner diameter="18" aria-label="Salvando"></mat-spinner> } @else { Trocar senha }
+        </button>
+      </div>
+    </form>
+  </section>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Confirmar nova senha</mat-label>
-              <input matInput [type]="showPwd() ? 'text' : 'password'"
-                     formControlName="confirmPassword">
-              <mat-error *ngIf="passwordForm.hasError('passwordMismatch')">
-                As senhas não coincidem.
-              </mat-error>
-            </mat-form-field>
-
-            <button mat-flat-button color="primary" type="submit"
-                    class="save-btn" [disabled]="passwordLoading()">
-              <mat-spinner *ngIf="passwordLoading()" diameter="18"></mat-spinner>
-              <mat-icon *ngIf="!passwordLoading()">lock_reset</mat-icon>
-              Alterar senha
-            </button>
-          </form>
-        </div>
-
-        <!-- Tema -->
-        <div class="cm-card settings-section">
-          <h2 class="cm-section-title">
-            <mat-icon>palette</mat-icon>
-            Aparência
-          </h2>
-
-          <p class="section-hint">Escolha como o sistema deve aparecer para você.</p>
-
-          <mat-button-toggle-group
-            [value]="currentTheme()"
-            (change)="setTheme($event.value)"
-            class="theme-toggle">
-            <mat-button-toggle value="light">
-              <mat-icon>light_mode</mat-icon>
-              Claro
-            </mat-button-toggle>
-            <mat-button-toggle value="dark">
-              <mat-icon>dark_mode</mat-icon>
-              Escuro
-            </mat-button-toggle>
-            <mat-button-toggle value="system">
-              <mat-icon>settings_brightness</mat-icon>
-              Sistema
-            </mat-button-toggle>
-          </mat-button-toggle-group>
-        </div>
-
-        <!-- Assinatura -->
-        <div class="cm-card settings-section">
-          <h2 class="cm-section-title">
-            <mat-icon>card_membership</mat-icon>
-            Plano e assinatura
-          </h2>
-
-          <p class="section-hint" *ngIf="accessService.isTrial()">
-            Você está usando o <strong>Teste Grátis</strong>.
-          </p>
-          
-          <p class="section-hint" *ngIf="accessService.isPaid()">
-            Você tem uma assinatura <strong>Ativa</strong>.
-          </p>
-          
-          <p class="section-hint" *ngIf="accessService.isExpired()">
-            Seu acesso está <strong>Expirado</strong>.
-          </p>
-
-          <div class="user-meta" style="margin-top: 16px;">
-            <div>
-              <p class="user-since" *ngIf="accessService.isTrial()">Término do teste em</p>
-              <p class="user-since" *ngIf="!accessService.isTrial()">Vencimento da assinatura em</p>
-              
-              <p class="user-date" *ngIf="accessService.isTrial()">
-                {{ accessService.accessStatus()?.trial_ends_at | date:'dd/MM/yyyy HH:mm' }}
-              </p>
-              
-              <p class="user-date" *ngIf="!accessService.isTrial() && accessService.accessStatus()?.subscription_expires_at">
-                {{ accessService.accessStatus()?.subscription_expires_at | date:'dd/MM/yyyy' }}
-              </p>
-              
-              <p class="user-date" *ngIf="!accessService.isTrial() && !accessService.accessStatus()?.subscription_expires_at">
-                Não assinante
-              </p>
-            </div>
-          </div>
-
-          <a mat-flat-button color="primary" routerLink="/subscription" class="save-btn" style="margin-top: 24px; text-decoration: none;">
-            Gerenciar assinatura
-          </a>
-        </div>
-
-        <!-- Conta -->
-        <div class="cm-card settings-section danger-zone">
-          <h2 class="cm-section-title">
-            <mat-icon>account_circle</mat-icon>
-            Conta
-          </h2>
-
-          <p class="section-hint">Sair da sua conta neste dispositivo.</p>
-
-          <button mat-stroked-button color="warn" (click)="signOut()" class="logout-btn">
-            <mat-icon>logout</mat-icon>
-            Sair da conta
+  <!-- Aparência -->
+  <section class="secao" aria-labelledby="s-apar">
+    <div class="secao-cabeca">
+      <h2 id="s-apar">Aparência</h2>
+      <p>"Sistema" segue o claro ou escuro do seu aparelho.</p>
+    </div>
+    <div class="secao-corpo">
+      <div class="temas" role="radiogroup" aria-labelledby="s-apar">
+        @for (t of temas; track t.valor) {
+          <button type="button" role="radio" class="tema" [attr.aria-checked]="currentTheme() === t.valor" (click)="setTheme(t.valor)">
+            <span class="previa" [class.sistema]="t.valor === 'system'" aria-hidden="true">
+              @if (t.valor === 'system') {
+                <span class="metade" data-theme="light"><ng-container *ngTemplateOutlet="mini" /></span>
+                <span class="metade" data-theme="dark"><ng-container *ngTemplateOutlet="mini" /></span>
+              } @else {
+                <span class="metade" [attr.data-theme]="t.valor"><ng-container *ngTemplateOutlet="mini" /></span>
+              }
+            </span>
+            <span class="tema-rotulo"><mat-icon aria-hidden="true">{{ t.icone }}</mat-icon>{{ t.rotulo }}</span>
           </button>
-        </div>
-
+        }
       </div>
     </div>
+  </section>
+
+  <!-- Plano -->
+  <section class="secao" aria-labelledby="s-plano">
+    <div class="secao-cabeca">
+      <h2 id="s-plano">Plano e assinatura</h2>
+      <p>Pagamento por PIX, sem fidelidade.</p>
+    </div>
+    <div class="secao-corpo plano" [attr.data-estado]="plano().estado">
+      <div class="plano-linha">
+        <span class="plano-icone" aria-hidden="true">
+          <mat-icon>{{ plano().estado === 'expirado' ? 'error' : plano().estado === 'teste' ? 'hourglass_top' : 'verified' }}</mat-icon>
+        </span>
+        <div>
+          <strong class="plano-nome">{{ plano().nome }}</strong>
+          <p class="t-legenda">{{ plano().texto }}</p>
+        </div>
+      </div>
+      <div class="acoes">
+        @if (plano().estado === 'ativo') {
+          <a mat-stroked-button routerLink="/subscription">{{ plano().acao }}</a>
+        } @else {
+          <a mat-flat-button color="primary" routerLink="/subscription">{{ plano().acao }}</a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Zona de perigo -->
+  <section class="secao perigo" aria-labelledby="s-perigo">
+    <div class="secao-cabeca">
+      <h2 id="s-perigo">Sair da conta</h2>
+      <p>Encerra a sessão neste aparelho. Seus dados continuam salvos.</p>
+    </div>
+    <div class="secao-corpo">
+      <div class="acoes inicio">
+        <button mat-stroked-button color="warn" type="button" (click)="signOut()">
+          <mat-icon>logout</mat-icon> Sair da conta
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<ng-template #mini>
+  <span class="mini">
+    <span class="mini-lado"></span>
+    <span class="mini-conteudo">
+      <span class="mini-linha curta"></span>
+      <span class="mini-cartao"><span class="mini-valor"></span></span>
+      <span class="mini-linha"></span>
+    </span>
+  </span>
+</ng-template>

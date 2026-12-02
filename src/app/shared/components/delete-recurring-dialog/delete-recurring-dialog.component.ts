@@ -1,8 +1,6 @@
 import { Component, ChangeDetectionStrategy, Inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatRadioModule } from '@angular/material/radio';
 import { FormsModule } from '@angular/forms';
 import { RecurringTransaction } from '../../../core/models/recurring-transaction.model';
@@ -19,7 +17,7 @@ export interface DeleteRecurringResult {
   selector: 'app-delete-recurring-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatRadioModule, FormsModule],
+  imports: [MatDialogModule, MatButtonModule, MatRadioModule, FormsModule],
   templateUrl: './delete-recurring-dialog.component.html',
   styleUrl: './delete-recurring-dialog.component.scss'
 })

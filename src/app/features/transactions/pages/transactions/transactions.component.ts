@@ -1,55 +1,52 @@
 // src/app/features/transactions/pages/transactions/transactions.component.ts
 import {
   Component, ChangeDetectionStrategy, OnInit, inject,
-  signal, computed, HostListener, ViewChild
+  signal, computed, effect, untracked, HostListener, DestroyRef
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MatTableModule, MatTableDataSource } from '@angular/material/table';
-import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
-import { MatSortModule, MatSort } from '@angular/material/sort';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatDialogModule, MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatChipsModule } from '@angular/material/chips';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
 import { TransactionService } from '../../../../core/services/transaction.service';
 import { CategoryService } from '../../../../core/services/category.service';
 import { NotificationService } from '../../../../core/services/notification.service';
-import { Transaction, TransactionType, TransactionStatus, DashboardSummary } from '../../../../core/models/transaction.model';
+import { MonthStateService } from '../../../../core/services/month-state.service';
+import { LancamentoDialogService } from '../../../../core/services/lancamento-dialog.service';
+import { LancamentosEventsService } from '../../../../core/services/lancamentos-events.service';
+import { Transaction, TransactionType, DashboardSummary } from '../../../../core/models/transaction.model';
 import { MonthSelectorComponent } from '../../../../shared/components/month-selector/month-selector.component';
-import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-loader/skeleton-loader.component';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { AmortizationDialogComponent } from '../../../../shared/components/amortization-dialog/amortization-dialog.component';
-import { CurrencyBrPipe } from '../../../../shared/pipes/currency-br.pipe';
-import { ReferenceMonthPipe } from '../../../../shared/pipes/reference-month.pipe';
-import { TransactionFormComponent } from '../../components/transaction-form/transaction-form.component';
+import { MoneyComponent, formatBRL } from '../../../../shared/components/money/money.component';
+import { SummaryCardComponent } from '../../../../shared/components/summary-card/summary-card.component';
+import { StatusChipComponent } from '../../../../shared/components/status-chip/status-chip.component';
 import { exportTransactionsToCsv } from '../../../../shared/utils/csv-export.utils';
-import { isOverdue, formatDatePtBr } from '../../../../shared/utils/date.utils';
+import { isOverdue, formatDayMonth } from '../../../../shared/utils/date.utils';
 import { sortTransactionsForDisplay } from '../../../../shared/utils/transaction-order.utils';
-import { startOfMonth, format } from 'date-fns';
+import { categoryColor } from '../../../../shared/utils/category-color.utils';
+import { format } from 'date-fns';
+
+type FiltroTipo = '' | 'entrada' | 'saida';
+type FiltroStatus = '' | 'pago' | 'pendente' | 'atrasado' | 'cancelado';
+type Ordem = { campo: 'padrao' | 'descricao' | 'categoria' | 'vencimento' | 'status' | 'valor'; dir: 1 | -1 };
+
+const PARCELA = /\s*\((\d+)\/(\d+)\)\s*$/;
 
 @Component({
   selector: 'app-transactions',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule, ReactiveFormsModule,
-    MatTableModule, MatPaginatorModule, MatSortModule,
-    MatFormFieldModule, MatInputModule, MatSelectModule,
-    MatButtonModule, MatIconModule, MatMenuModule,
-    MatDialogModule, MatTooltipModule, MatProgressBarModule,
-    MatChipsModule, MatDividerModule,
-    MonthSelectorComponent, SkeletonLoaderComponent,
-    EmptyStateComponent, CurrencyBrPipe, ReferenceMonthPipe
+    MatButtonModule, MatIconModule, MatMenuModule, MatDialogModule,
+    MatTooltipModule, MatCheckboxModule, MatDividerModule,
+    MonthSelectorComponent, EmptyStateComponent, MoneyComponent,
+    SummaryCardComponent, StatusChipComponent
   ],
   templateUrl: './transactions.component.html',
   styleUrl: './transactions.component.scss'
@@ -60,127 +57,249 @@ export class TransactionsComponent implements OnInit {
   private readonly notify = inject(NotificationService);
   private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
-  private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
+  private readonly monthState = inject(MonthStateService);
+  private readonly lancamento = inject(LancamentoDialogService);
+  private readonly events = inject(LancamentosEventsService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly loading = signal(false);
-  readonly currentMonthDate = signal(startOfMonth(new Date()));
+  readonly currentMonthDate = signal(this.monthState.month());
   readonly isMobile = signal(window.innerWidth < 768);
+  readonly summary = signal<DashboardSummary | null>(null);
 
-  readonly searchCtrl = this.fb.control('');
-  readonly categoryCtrl = this.fb.control('');
-  readonly statusCtrl = this.fb.control('');
-  readonly typeCtrl = this.fb.control('');
+  // ── Filtros (espelhados na URL) ───────────────────────────────────────
+  readonly busca = signal('');
+  readonly tipo = signal<FiltroTipo>('');
+  readonly status = signal<FiltroStatus>('');
+  readonly categorias = signal<ReadonlySet<string>>(new Set());
+  readonly ordem = signal<Ordem>({ campo: 'padrao', dir: 1 });
+  readonly selecionados = signal<ReadonlySet<string>>(new Set());
+  readonly processando = signal<string | null>(null);
 
-  readonly displayedColumns = ['description', 'income', 'expense', 'category', 'due_date', 'status', 'actions'];
+  readonly categoryColor = categoryColor;
+  readonly formatDayMonth = formatDayMonth;
+  readonly formatBRL = formatBRL;
+
+  readonly temFiltro = computed(() =>
+    !!this.busca() || !!this.tipo() || !!this.status() || this.categorias().size > 0);
+
+  readonly categoriasDisponiveis = computed(() => {
+    const t = this.tipo();
+    const all = this.categoryService.categories();
+    if (t === 'entrada') return all.filter(c => c.transaction_type !== 'expense');
+    if (t === 'saida') return all.filter(c => c.transaction_type !== 'income');
+    return all;
+  });
+
+  readonly rotuloStatus = computed(() => ({
+    '': 'Status', pago: 'Pagos', pendente: 'Em aberto', atrasado: 'Atrasados', cancelado: 'Cancelados'
+  })[this.status()]);
+
+  readonly rotuloCategorias = computed(() => {
+    const n = this.categorias().size;
+    if (n === 0) return 'Categoria';
+    if (n === 1) {
+      const id = [...this.categorias()][0];
+      return this.categoryService.categories().find(c => c.id === id)?.name ?? '1 categoria';
+    }
+    return `${n} categorias`;
+  });
+
+  constructor() {
+    let primeira = true;
+    effect(() => {
+      this.events.version();
+      if (primeira) { primeira = false; return; }
+      untracked(() => void this.refreshTransactionsAndSummary().catch(() => undefined));
+    });
+  }
 
   @HostListener('window:resize')
   onResize(): void {
     this.isMobile.set(window.innerWidth < 768);
   }
 
-  readonly summary = signal<DashboardSummary | null>(null);
+  private isLate(t: Transaction): boolean {
+    return t.status === 'overdue' || isOverdue(t.due_date, t.status);
+  }
 
   readonly filteredTransactions = computed(() => {
-    const search = (this.searchCtrl.value ?? '').toLowerCase();
-    const cat = this.categoryCtrl.value ?? '';
-    const status = this.statusCtrl.value ?? '';
-    const type = this.typeCtrl.value ?? '';
+    const busca = this.normalizar(this.busca());
+    const tipo = this.tipo();
+    const status = this.status();
+    const cats = this.categorias();
 
     const filtered = this.transactionService.transactions().filter(t => {
-      if (search && !t.description.toLowerCase().includes(search)) return false;
-      if (cat && t.category_id !== cat) return false;
-      if (status && t.status !== status) return false;
-      if (type && t.transaction_type !== type) return false;
+      if (busca && !this.normalizar(t.description).includes(busca)) return false;
+      if (tipo === 'entrada' && t.transaction_type !== 'income') return false;
+      if (tipo === 'saida' && t.transaction_type !== 'expense') return false;
+      if (cats.size && !cats.has(t.category_id ?? '')) return false;
+      if (status === 'pago' && t.status !== 'paid') return false;
+      if (status === 'pendente' && (t.status === 'paid' || t.status === 'cancelled')) return false;
+      if (status === 'atrasado' && !this.isLate(t)) return false;
+      if (status === 'cancelado' && t.status !== 'cancelled') return false;
       return true;
     });
 
-    return sortTransactionsForDisplay(filtered);
+    const { campo, dir } = this.ordem();
+    if (campo === 'padrao') return sortTransactionsForDisplay(filtered);
+    const valor = (t: Transaction): string | number => {
+      switch (campo) {
+        case 'descricao': return this.normalizar(t.description);
+        case 'categoria': return this.normalizar(t.category?.name ?? '');
+        case 'vencimento': return t.due_date ?? '9999';
+        case 'status': return this.isLate(t) ? 0 : t.status === 'pending' ? 1 : t.status === 'paid' ? 2 : 3;
+        default: return (t.transaction_type === 'income' ? 1 : -1) * Number(t.amount);
+      }
+    };
+    return [...filtered].sort((a, b) => {
+      const va = valor(a), vb = valor(b);
+      return (va < vb ? -1 : va > vb ? 1 : 0) * dir;
+    });
   });
 
-  readonly totalIncome = computed(() => {
-    const s = this.summary();
-    const pending = this.filteredTransactions()
-      .filter(t => t.transaction_type === 'income' && t.status !== 'paid' && t.status !== 'cancelled')
+  // ── Resumo (mesma lógica de antes: realizado + pendente do filtro) ────
+  private pendente(tipo: TransactionType): number {
+    return this.filteredTransactions()
+      .filter(t => t.transaction_type === tipo && t.status !== 'paid' && t.status !== 'cancelled')
       .reduce((sum, t) => sum + Number(t.amount), 0);
-    return (s?.realized_income ?? 0) + pending;
-  });
-
-  readonly totalExpense = computed(() => {
-    const s = this.summary();
-    const pending = this.filteredTransactions()
-      .filter(t => t.transaction_type === 'expense' && t.status !== 'paid' && t.status !== 'cancelled')
-      .reduce((sum, t) => sum + Number(t.amount), 0);
-    return (s?.realized_expense ?? 0) + pending;
-  });
-
-  readonly realizedIncome = computed(() => {
-    return this.summary()?.realized_income ?? 0;
-  });
-
-  readonly realizedExpense = computed(() => {
-    return this.summary()?.realized_expense ?? 0;
-  });
-
+  }
+  readonly realizedIncome = computed(() => this.summary()?.realized_income ?? 0);
+  readonly realizedExpense = computed(() => this.summary()?.realized_expense ?? 0);
+  readonly totalIncome = computed(() => this.realizedIncome() + this.pendente('income'));
+  readonly totalExpense = computed(() => this.realizedExpense() + this.pendente('expense'));
   readonly projectedBalance = computed(() => this.totalIncome() - this.totalExpense());
   readonly realizedBalance = computed(() => this.realizedIncome() - this.realizedExpense());
 
+  // ── Seleção em lote ───────────────────────────────────────────────────
+  readonly todosSelecionados = computed(() => {
+    const lista = this.filteredTransactions();
+    return lista.length > 0 && lista.every(t => this.selecionados().has(t.id));
+  });
+  readonly algunsSelecionados = computed(() => this.selecionados().size > 0 && !this.todosSelecionados());
+
+  alternarSelecao(id: string): void {
+    const s = new Set(this.selecionados());
+    s.has(id) ? s.delete(id) : s.add(id);
+    this.selecionados.set(s);
+  }
+
+  alternarTodos(): void {
+    this.selecionados.set(this.todosSelecionados() ? new Set() : new Set(this.filteredTransactions().map(t => t.id)));
+  }
+
+  limparSelecao(): void { this.selecionados.set(new Set()); }
+
+  // ── Ciclo de vida ─────────────────────────────────────────────────────
   async ngOnInit(): Promise<void> {
+    this.lerFiltrosDaUrl();
+    this.currentMonthDate.set(this.monthState.init(this.route));
     await this.loadData();
 
-    // Abrir form via queryParams (?new=income ou ?new=expense)
-    this.route.queryParams.subscribe(params => {
-      if (params['new']) {
-        const type = params['new'] as TransactionType;
-        this.openForm(type);
-      }
+    // Abrir o formulário via ?new=income|expense (mantido)
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      if (params['new']) this.openForm(params['new'] as TransactionType);
     });
   }
 
   async onMonthChanged(date: Date): Promise<void> {
-    this.currentMonthDate.set(date);
-    this.transactionService.setCurrentMonth(date);
+    this.monthState.set(date, this.route);
+    this.currentMonthDate.set(this.monthState.month());
+    this.limparSelecao();
     await this.loadData();
   }
 
+  private lerFiltrosDaUrl(): void {
+    const q = this.route.snapshot.queryParamMap;
+    this.busca.set(q.get('busca') ?? '');
+    const tipo = q.get('tipo');
+    this.tipo.set(tipo === 'entrada' || tipo === 'saida' ? tipo : '');
+    const st = q.get('status') as FiltroStatus | null;
+    this.status.set(st && ['pago', 'pendente', 'atrasado', 'cancelado'].includes(st) ? st : '');
+    const cat = q.get('cat');
+    this.categorias.set(new Set(cat ? cat.split(',').filter(Boolean) : []));
+  }
+
+  private escreverFiltrosNaUrl(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      replaceUrl: true,
+      queryParamsHandling: 'merge',
+      queryParams: {
+        busca: this.busca() || null,
+        tipo: this.tipo() || null,
+        status: this.status() || null,
+        cat: this.categorias().size ? [...this.categorias()].join(',') : null
+      }
+    });
+  }
+
+  private buscaTimer: ReturnType<typeof setTimeout> | null = null;
+  onBusca(valor: string): void {
+    this.busca.set(valor);
+    if (this.buscaTimer) clearTimeout(this.buscaTimer);
+    this.buscaTimer = setTimeout(() => this.escreverFiltrosNaUrl(), 300);
+  }
+
+  setTipo(t: FiltroTipo): void { this.tipo.set(t); this.escreverFiltrosNaUrl(); }
+  setStatus(s: FiltroStatus): void { this.status.set(s); this.escreverFiltrosNaUrl(); }
+
+  alternarCategoria(id: string): void {
+    const s = new Set(this.categorias());
+    s.has(id) ? s.delete(id) : s.add(id);
+    this.categorias.set(s);
+    this.escreverFiltrosNaUrl();
+  }
+
+  limparFiltros(): void {
+    this.busca.set(''); this.tipo.set(''); this.status.set(''); this.categorias.set(new Set());
+    this.escreverFiltrosNaUrl();
+  }
+
+  ordenarPor(campo: Ordem['campo']): void {
+    const atual = this.ordem();
+    if (atual.campo !== campo) this.ordem.set({ campo, dir: 1 });
+    else if (atual.dir === 1) this.ordem.set({ campo, dir: -1 });
+    else this.ordem.set({ campo: 'padrao', dir: 1 });
+  }
+
+  ariaSort(campo: Ordem['campo']): 'ascending' | 'descending' | 'none' {
+    const o = this.ordem();
+    return o.campo !== campo ? 'none' : o.dir === 1 ? 'ascending' : 'descending';
+  }
+
+  // ── Dados ─────────────────────────────────────────────────────────────
   private async loadData(): Promise<void> {
     this.loading.set(true);
     try {
       const monthStr = this.transactionService.getReferenceMonthString(this.currentMonthDate());
-      const [_, __, s] = await Promise.all([
+      const [, , s] = await Promise.all([
         this.transactionService.loadTransactions(monthStr),
         this.categoryService.loadCategories(),
         this.transactionService.getDashboardSummary(monthStr)
       ]);
       this.summary.set(s);
     } catch {
-      this.notify.error('Não foi possível carregar as movimentações.');
+      this.notify.error('Não foi possível carregar as movimentações. Atualize a página.');
     } finally {
       this.loading.set(false);
     }
   }
 
   openForm(defaultType?: TransactionType, transaction?: Transaction): void {
-    const ref = this.dialog.open(TransactionFormComponent, {
-      width: '600px',
-      maxWidth: '98vw',
-      data: {
-        transaction,
-        defaultType,
-        defaultMonth: this.transactionService.getReferenceMonthString(this.currentMonthDate())
-      }
-    });
-
-    ref.afterClosed().subscribe(saved => {
-      if (!saved) return;
-      void this.refreshAfterMutation(true);
-    });
+    this.lancamento.open({
+      transaction,
+      defaultType,
+      defaultMonth: this.transactionService.getReferenceMonthString(this.currentMonthDate())
+    }).subscribe();
   }
 
-  confirmDelete(id: string): void {
+  confirmDelete(t: Transaction): void {
     const ref = this.dialog.open(ConfirmDialogComponent, {
       data: {
-        title: 'Excluir movimentação',
-        message: 'Tem certeza que deseja excluir esta movimentação? Esta ação não pode ser desfeita.',
+        title: 'Excluir lançamento?',
+        message: `"${t.description}" será excluído. Essa ação não pode ser desfeita.`,
         confirmLabel: 'Excluir',
         danger: true
       }
@@ -188,18 +307,18 @@ export class TransactionsComponent implements OnInit {
     ref.afterClosed().subscribe(async confirmed => {
       if (!confirmed) return;
       try {
-        await this.transactionService.deleteTransaction(id);
-        this.notify.success('Movimentação excluída com sucesso.');
+        await this.transactionService.deleteTransaction(t.id);
+        this.notify.success('Lançamento excluído.');
         await this.refreshAfterMutation();
       } catch {
-        this.notify.error('Não foi possível excluir a movimentação.');
+        this.notify.error('Não foi possível excluir. Tente de novo.');
       }
     });
   }
 
   private async refreshTransactionsAndSummary(): Promise<void> {
     const monthStr = this.transactionService.getReferenceMonthString(this.currentMonthDate());
-    const [_, summary] = await Promise.all([
+    const [, summary] = await Promise.all([
       this.transactionService.loadTransactions(monthStr),
       this.transactionService.getDashboardSummary(monthStr)
     ]);
@@ -208,92 +327,164 @@ export class TransactionsComponent implements OnInit {
 
   private async refreshAfterMutation(reloadTransactions = false): Promise<void> {
     try {
-      if (reloadTransactions) {
-        await this.refreshTransactionsAndSummary();
-      } else {
-        await this.refreshSummary();
-      }
+      if (reloadTransactions) await this.refreshTransactionsAndSummary();
+      else await this.refreshSummary();
     } catch {
-      this.notify.error('A alteração foi salva, mas não foi possível atualizar os totais. Atualize a página.');
+      this.notify.error('A alteração foi salva, mas os totais não atualizaram. Atualize a página.');
     }
   }
 
   private async refreshSummary(): Promise<void> {
     const monthStr = this.transactionService.getReferenceMonthString(this.currentMonthDate());
-    const s = await this.transactionService.getDashboardSummary(monthStr);
-    this.summary.set(s);
+    this.summary.set(await this.transactionService.getDashboardSummary(monthStr));
+  }
+
+  togglePago(t: Transaction): void {
+    if (t.status === 'paid') void this.markAsPending(t);
+    else void this.markAsPaid(t);
   }
 
   async markAsPaid(t: Transaction): Promise<void> {
+    const anterior = t.status;
     try {
       if (t.recurring_transaction_id) {
         const future = await this.transactionService.getFuturePendingInstallments(
           t.recurring_transaction_id,
           t.reference_month
         );
-        
+
         if (future.length > 0) {
           const ref = this.dialog.open(AmortizationDialogComponent, {
-            width: '500px',
-            maxWidth: '98vw',
+            width: '480px', maxWidth: '96vw', panelClass: 'mp-dialog',
             data: { currentTransaction: t, futureTransactions: future }
           });
-          
+
           ref.afterClosed().subscribe(async (result: any) => {
             if (!result) return;
             try {
               await this.transactionService.updateStatus(t.id, 'paid');
-              
               if (result.amortizeCount > 0) {
                 const idsToAmortize = future.slice(0, result.amortizeCount).map(f => f.id);
                 await this.transactionService.amortizeInstallments(idsToAmortize);
               }
               await this.refreshSummary();
-              this.notify.success(result.amortizeCount > 0 
-                ? 'Pagamento e amortização realizados com sucesso.' 
-                : 'Status atualizado com sucesso.');
+              this.notify.success(result.amortizeCount > 0
+                ? 'Pagamento e amortização registrados.'
+                : `"${t.description}" marcada como paga.`);
             } catch {
-              this.notify.error('Não foi possível realizar o pagamento.');
+              this.notify.error('Não foi possível registrar o pagamento. Tente de novo.');
             }
           });
           return;
         }
       }
 
+      this.processando.set(t.id);
       await this.transactionService.updateStatus(t.id, 'paid');
       await this.refreshSummary();
-      this.notify.success('Status atualizado com sucesso.');
+      this.notify.withUndo(`"${t.description}" marcada como ${t.transaction_type === 'income' ? 'recebida' : 'paga'}.`, async () => {
+        try {
+          await this.transactionService.updateStatus(t.id, anterior);
+          await this.refreshSummary();
+        } catch {
+          this.notify.error('Não foi possível desfazer. Edite o lançamento.');
+        }
+      });
     } catch {
-      this.notify.error('Não foi possível atualizar o status.');
+      this.notify.error('Não foi possível atualizar o status. Tente de novo.');
+    } finally {
+      this.processando.set(null);
     }
   }
 
   async markAsPending(t: Transaction): Promise<void> {
+    this.processando.set(t.id);
     try {
       await this.transactionService.updateStatus(t.id, 'pending');
       await this.refreshSummary();
-      this.notify.success('Status atualizado com sucesso.');
+      this.notify.withUndo(`"${t.description}" voltou para pendente.`, async () => {
+        try {
+          await this.transactionService.updateStatus(t.id, 'paid', t.payment_date);
+          await this.refreshSummary();
+        } catch {
+          this.notify.error('Não foi possível desfazer. Edite o lançamento.');
+        }
+      });
     } catch {
-      this.notify.error('Não foi possível atualizar o status.');
+      this.notify.error('Não foi possível atualizar o status. Tente de novo.');
+    } finally {
+      this.processando.set(null);
     }
   }
 
   async duplicate(t: Transaction): Promise<void> {
     try {
       await this.transactionService.duplicateTransaction(t);
-      this.notify.success('Movimentação duplicada com sucesso.');
+      this.notify.success('Lançamento duplicado.');
       await this.refreshAfterMutation();
     } catch {
-      this.notify.error('Não foi possível duplicar a movimentação.');
+      this.notify.error('Não foi possível duplicar. Tente de novo.');
     }
+  }
+
+  // ── Ações em lote ─────────────────────────────────────────────────────
+  private lote(): Transaction[] {
+    const ids = this.selecionados();
+    return this.transactionService.transactions().filter(t => ids.has(t.id));
+  }
+
+  async pagarSelecionados(): Promise<void> {
+    const alvo = this.lote().filter(t => t.status !== 'paid' && t.status !== 'cancelled');
+    if (!alvo.length) { this.notify.info('Os selecionados já estão pagos.'); return; }
+    const anteriores = alvo.map(t => ({ id: t.id, status: t.status }));
+    try {
+      for (const t of alvo) await this.transactionService.updateStatus(t.id, 'paid');
+      await this.refreshSummary();
+      this.limparSelecao();
+      this.notify.withUndo(`${alvo.length} ${alvo.length === 1 ? 'lançamento marcado' : 'lançamentos marcados'} como pago.`, async () => {
+        try {
+          for (const a of anteriores) await this.transactionService.updateStatus(a.id, a.status);
+          await this.refreshSummary();
+        } catch {
+          this.notify.error('Não foi possível desfazer tudo. Confira os status.');
+        }
+      });
+    } catch {
+      this.notify.error('Alguns lançamentos não foram atualizados. Confira e tente de novo.');
+      await this.refreshAfterMutation(true);
+    }
+  }
+
+  excluirSelecionados(): void {
+    const alvo = this.lote();
+    if (!alvo.length) return;
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: `Excluir ${alvo.length} ${alvo.length === 1 ? 'lançamento' : 'lançamentos'}?`,
+        message: 'Essa ação não pode ser desfeita.',
+        confirmLabel: 'Excluir',
+        danger: true
+      }
+    });
+    ref.afterClosed().subscribe(async confirmed => {
+      if (!confirmed) return;
+      try {
+        for (const t of alvo) await this.transactionService.deleteTransaction(t.id);
+        this.limparSelecao();
+        this.notify.success(`${alvo.length} ${alvo.length === 1 ? 'lançamento excluído' : 'lançamentos excluídos'}.`);
+      } catch {
+        this.notify.error('Alguns lançamentos não foram excluídos. Confira e tente de novo.');
+      }
+      await this.refreshAfterMutation(true);
+    });
   }
 
   async copyPreviousMonth(): Promise<void> {
     const monthStr = this.transactionService.getReferenceMonthString(this.currentMonthDate());
     const ref = this.dialog.open(ConfirmDialogComponent, {
       data: {
-        title: 'Copiar mês anterior',
-        message: 'Isso irá copiar todas as movimentações do mês anterior para o mês atual, marcando-as como pendente. Deseja continuar?',
+        title: 'Copiar mês anterior?',
+        message: 'Os lançamentos do mês anterior serão copiados para este mês como pendentes. Os que já existem não são duplicados.',
         confirmLabel: 'Copiar',
         danger: false
       }
@@ -302,39 +493,61 @@ export class TransactionsComponent implements OnInit {
       if (!confirmed) return;
       try {
         const count = await this.transactionService.copyPreviousMonth(monthStr);
-        if (count > 0) {
-          this.notify.success(`${count} movimentação(ões) copiada(s) com sucesso.`);
-        } else {
-          this.notify.info('Não há novas movimentações para copiar do mês anterior.');
-        }
+        if (count > 0) this.notify.success(`${count} ${count === 1 ? 'lançamento copiado' : 'lançamentos copiados'}.`);
+        else this.notify.info('Não há lançamentos novos para copiar do mês anterior.');
         await this.refreshAfterMutation(true);
       } catch {
-        this.notify.error('Não foi possível copiar as movimentações.');
+        this.notify.error('Não foi possível copiar. Tente de novo.');
       }
     });
   }
 
   exportCsv(): void {
     exportTransactionsToCsv(this.filteredTransactions(), 'movimentacoes');
-    this.notify.success('Arquivo CSV exportado com sucesso.');
+    this.notify.success('CSV exportado.');
   }
 
-  isTransactionOverdue(t: Transaction): boolean {
-    return isOverdue(t.due_date, t.status);
+  // ── Exibição ──────────────────────────────────────────────────────────
+  descricao(t: Transaction): string { return t.description.replace(PARCELA, ''); }
+  parcela(t: Transaction): string | null {
+    const m = PARCELA.exec(t.description);
+    return m ? `${m[1]}/${m[2]}` : null;
   }
 
-  formatDate(date: string | null): string {
-    return formatDatePtBr(date);
+  // ── Deslizar para marcar como pago (celular) ──────────────────────────
+  readonly arrasto = signal<{ id: string; dx: number } | null>(null);
+  private inicioX = 0;
+  private inicioY = 0;
+
+  onPointerDown(e: PointerEvent, t: Transaction): void {
+    if (e.pointerType === 'mouse' || t.status === 'paid' || t.status === 'cancelled') return;
+    this.inicioX = e.clientX;
+    this.inicioY = e.clientY;
+    this.arrasto.set({ id: t.id, dx: 0 });
   }
 
-  getStatusLabel(t: Transaction): string {
-    if (this.isTransactionOverdue(t)) return 'Atrasado';
-    const labels: Record<string, string> = {
-      paid: t.transaction_type === 'income' ? 'Recebido' : 'Pago',
-      pending: t.transaction_type === 'income' ? 'A receber' : 'Pendente',
-      overdue: 'Atrasado',
-      cancelled: 'Cancelado'
-    };
-    return labels[t.status] ?? t.status;
+  onPointerMove(e: PointerEvent): void {
+    const a = this.arrasto();
+    if (!a) return;
+    const dx = e.clientX - this.inicioX;
+    if (Math.abs(e.clientY - this.inicioY) > 24 && Math.abs(dx) < 24) { this.arrasto.set(null); return; }
+    this.arrasto.set({ id: a.id, dx: Math.max(0, Math.min(140, dx)) });
+  }
+
+  onPointerUp(t: Transaction): void {
+    const a = this.arrasto();
+    this.arrasto.set(null);
+    if (a && a.id === t.id && a.dx > 96) void this.markAsPaid(t);
+  }
+
+  deslocamento(t: Transaction): number {
+    const a = this.arrasto();
+    return a && a.id === t.id ? a.dx : 0;
+  }
+
+  mesParam(): string { return format(this.currentMonthDate(), 'yyyy-MM'); }
+
+  private normalizar(v: string | null | undefined): string {
+    return (v ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   }
 }

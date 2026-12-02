@@ -18,6 +18,14 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    // Link do e-mail de recuperação: o usuário chega com a sessão de recuperação,
+    // por isso fica fora do guestGuard (de /auth) e do subscriptionGuard.
+    path: 'auth/update-password',
+    title: 'Nova senha',
+    loadComponent: () => import('./features/auth/pages/update-password/update-password.component')
+      .then(m => m.UpdatePasswordComponent)
+  },
+  {
     path: 'auth',
     loadComponent: () => import('./layout/auth-layout/auth-layout.component')
       .then(m => m.AuthLayoutComponent),

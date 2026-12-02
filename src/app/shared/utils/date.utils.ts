@@ -29,3 +29,27 @@ export function formatMonthLabel(isoDate: string): string {
     return isoDate;
   }
 }
+
+/** "10 dez" — data curta usada em listas. */
+export function formatDayMonth(isoDate: string | null | undefined): string {
+  if (!isoDate) return '—';
+  try {
+    return format(parseISO(isoDate), "d MMM", { locale: ptBR }).replace('.', '');
+  } catch {
+    return '—';
+  }
+}
+
+/** Partes da data para a "caixinha" de vencimento: { dia: '10', mes: 'DEZ' }. */
+export function dateBadge(isoDate: string | null | undefined): { dia: string; mes: string } | null {
+  if (!isoDate) return null;
+  try {
+    const d = parseISO(isoDate);
+    return {
+      dia: format(d, 'd'),
+      mes: format(d, 'MMM', { locale: ptBR }).replace('.', '').toUpperCase()
+    };
+  } catch {
+    return null;
+  }
+}

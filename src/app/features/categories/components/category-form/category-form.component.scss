@@ -1,80 +1,58 @@
-.form-dialog { width: 100%; display: flex; flex-direction: column; }
+:host { display: block; }
 
-    .dialog-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 24px;
-      background: var(--cm-surface-2);
-      border-bottom: 1px solid var(--cm-border);
-    }
+.previa {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--superficie-2);
 
-    .header-title {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--cm-text);
-      
-      h2 {
-        font-size: 1.25rem;
-        font-weight: 700;
-        margin: 0;
-      }
-      mat-icon {
-        color: var(--cm-primary);
-      }
-    }
+  .previa-icone {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center;
+    .mat-icon { font-size: 22px; width: 22px; height: 22px; }
+  }
+  .previa-nome { font-weight: 700; color: var(--grafite); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
 
-    .close-btn {
-      color: var(--cm-text-muted);
-      &:hover { color: var(--cm-warn); }
-    }
+.cores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 
-    .dialog-content { 
-      min-width: min(420px, 90vw); 
-      padding: 24px !important; 
-    }
-    
-    .dialog-actions {
-      padding: 0 24px 24px;
-      margin: 0;
-      gap: 8px;
-    }
-    .color-section { margin-top: 8px; }
-    .color-label { font-size: .875rem; color: var(--cm-text-muted); margin-bottom: 8px; display: block; }
-    .color-preview {
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      display: inline-flex;
-      align-items: center;
-      span { color: white; font-weight: 600; font-size: .875rem; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
-    }
-    mat-dialog-actions { gap: 8px; padding-top: 8px; }
-    mat-dialog-actions button { display: flex; align-items: center; gap: 6px; }
+  .cor {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 0; cursor: pointer;
+    display: grid; place-items: center;
+    color: var(--superficie);
+    box-shadow: 0 0 0 2px var(--superficie), 0 0 0 3px transparent;
+    transition: box-shadow var(--dur) var(--ease);
 
-    .icon-section { margin-top: 16px; }
-    .icon-label { font-size: .875rem; color: var(--cm-text-muted); margin-bottom: 8px; display: block; }
-    .icon-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 4px 0;
-    }
-    .icon-swatch {
-      width: 40px; height: 40px;
-      border-radius: var(--cm-radius-sm);
-      border: 1px solid var(--cm-border);
-      background: var(--cm-surface-2);
-      color: var(--cm-text-muted);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      transition: all var(--cm-transition);
+    &[aria-checked='true'] { box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--grafite); }
+    &:focus-visible { outline: 2px solid var(--verde); outline-offset: 4px; }
+    .mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  }
+}
 
-      &:hover { border-color: var(--cm-primary); color: var(--cm-text); }
-      &.selected {
-        background: var(--cm-primary-light);
-        border-color: var(--cm-primary);
-        color: var(--cm-primary);
-      }
-    }
+.icones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: var(--space-2);
+
+  .icone {
+    height: 44px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--borda);
+    background: var(--superficie);
+    color: var(--aco);
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+
+    &:hover { background: var(--superficie-2); color: var(--grafite); }
+    &[aria-checked='true'] { background: var(--verde-suave); border-color: var(--verde); color: var(--verde); }
+    &:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+  }
+}

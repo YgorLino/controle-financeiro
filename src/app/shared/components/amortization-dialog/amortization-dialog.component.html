@@ -1,48 +1,36 @@
-<div class="dialog-header">
-  <div class="icon-container success">
-    <mat-icon>payments</mat-icon>
-  </div>
-  <h2 mat-dialog-title>Pagar e Amortizar</h2>
+<div class="dlg">
+  <header class="dlg-cabecalho">
+    <div>
+      <h2 mat-dialog-title>Marcar como pago</h2>
+      <p class="dlg-sub">"{{ data.currentTransaction.description }}" faz parte de um parcelamento. Quer adiantar parcelas?</p>
+    </div>
+  </header>
+
+  <mat-dialog-content class="dlg-corpo">
+    <div class="caixa">
+      <div class="linha-topo">
+        <label class="campo-rotulo" for="amort-slider">Adiantar parcelas</label>
+        <span class="contagem tabular" aria-live="polite">{{ amortizeCount }} de {{ maxAmortization }}</span>
+      </div>
+      <mat-slider class="slider" min="0" [max]="maxAmortization" step="1" discrete [showTickMarks]="maxAmortization <= 24">
+        <input matSliderThumb id="amort-slider" [(ngModel)]="amortizeCount" aria-label="Quantas parcelas adiantar">
+      </mat-slider>
+
+      <dl class="resumo tabular">
+        <div><dt>Parcela deste mês</dt><dd>{{ formatBRL(data.currentTransaction.amount) }}</dd></div>
+        @if (amortizeCount > 0) {
+          <div><dt>{{ amortizeCount === 1 ? '+ 1 parcela adiantada' : '+ ' + amortizeCount + ' parcelas adiantadas' }}</dt>
+               <dd>{{ formatBRL(totalValue - data.currentTransaction.amount) }}</dd></div>
+        }
+        <div class="total"><dt>Total pago agora</dt><dd>{{ formatBRL(totalValue) }}</dd></div>
+      </dl>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dlg-acoes">
+    <button mat-button mat-dialog-close type="button">Cancelar</button>
+    <button mat-flat-button color="primary" type="button" (click)="confirm()">
+      {{ amortizeCount > 0 ? 'Pagar ' + (amortizeCount + 1) + ' parcelas' : 'Marcar como pago' }}
+    </button>
+  </mat-dialog-actions>
 </div>
-
-<mat-dialog-content>
-  <p class="dialog-message">
-    Você está marcando <strong>"{{ data.currentTransaction.description }}"</strong> como pago.<br>
-    Como esta conta faz parte de uma recorrência, você pode aproveitar para adiantar o pagamento de meses futuros.
-  </p>
-
-  <div class="amortization-box">
-    <div class="box-header">
-      <span class="box-title">Antecipar Parcelas Futuras</span>
-      <span class="box-value">{{ amortizeCount }} de {{ maxAmortization }}</span>
-    </div>
-    
-    <mat-slider class="amortize-slider" min="0" [max]="maxAmortization" step="1" discrete>
-      <input matSliderThumb [(ngModel)]="amortizeCount">
-    </mat-slider>
-    
-    <div class="summary">
-      <div class="summary-item">
-        <span>Parcela atual</span>
-        <span>{{ data.currentTransaction.amount | currencyBr }}</span>
-      </div>
-      <div class="summary-item" *ngIf="amortizeCount > 0">
-        <span>+ {{ amortizeCount }} parcela(s) antecipada(s)</span>
-        <span>{{ (totalValue - data.currentTransaction.amount) | currencyBr }}</span>
-      </div>
-      <mat-divider style="margin: 8px 0"></mat-divider>
-      <div class="summary-item total">
-        <span>Total a pagar agora</span>
-        <span class="total-value">{{ totalValue | currencyBr }}</span>
-      </div>
-    </div>
-  </div>
-</mat-dialog-content>
-
-<mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close>Cancelar</button>
-  <button mat-flat-button color="primary" (click)="confirm()">
-    <mat-icon>check_circle</mat-icon>
-    Confirmar Pagamento
-  </button>
-</mat-dialog-actions>

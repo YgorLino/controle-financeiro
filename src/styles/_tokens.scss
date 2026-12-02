@@ -2,7 +2,7 @@
 // Tokens da marca Meus Pregos (fonte: docs/marca/tokens.json).
 // Nenhum componente deve usar cor, fonte ou raio fixo: tudo sai daqui.
 
-:root {
+:root, [data-theme="light"] {
   color-scheme: light;
 
   /* marca */

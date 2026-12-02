@@ -1,59 +1,69 @@
-.form-dialog { width: 100%; display: flex; flex-direction: column; }
+:host { display: block; }
 
-    .dialog-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 24px;
-      background: var(--cm-surface-2);
-      border-bottom: 1px solid var(--cm-border);
-    }
+.tipo { margin-bottom: var(--space-4); }
 
-    .header-title {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--cm-text);
-      
-      h2 {
-        font-size: 1.25rem;
-        font-weight: 700;
-        margin: 0;
-      }
-      mat-icon {
-        color: var(--cm-primary);
-      }
-    }
+.valor {
+  margin-bottom: var(--space-4);
 
-    .close-btn {
-      color: var(--cm-text-muted);
-      &:hover { color: var(--cm-warn); }
-    }
+  .valor-caixa {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--radius-md);
+    background: var(--superficie);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 
-    .dialog-content {
-      padding: 24px !important;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: min(500px, 90vw);
-      max-height: 70vh;
-    }
+    &:focus-within { border-color: var(--verde); box-shadow: 0 0 0 1px var(--verde); }
+  }
+  &.invalido .valor-caixa { border-color: var(--perigo); }
 
-    .dialog-actions {
-      padding: 0 24px 24px;
-      margin: 0;
-      gap: 8px;
-    }
+  .valor-moeda {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--aco);
+  }
+  .valor-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--saida);
+    font-family: var(--font-display);
+    font-size: 36px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.02em;
 
-    .cat-option {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    &::placeholder { color: var(--borda-forte); }
+  }
+  .valor-caixa.entrada .valor-input { color: var(--entrada); }
+}
 
-    .cat-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
+.repeticao { margin-bottom: var(--space-2); }
+
+.parcelas {
+  margin-top: var(--space-3);
+
+  .parcelas-linha {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  .parcelas-campo { width: 140px; flex: none; }
+  .parcelas-resumo {
+    margin: 12px 0 0;
+    font-size: 15px;
+    color: var(--aco);
+    strong { color: var(--grafite); }
+  }
+}
+
+.obs { margin-top: var(--space-4); }
+
+@media (max-width: 599px) {
+  .valor .valor-input { font-size: 30px; }
+}

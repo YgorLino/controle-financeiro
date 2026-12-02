@@ -39,11 +39,8 @@ export class ThemeService {
   }
 
   private applyTheme(isDark: boolean): void {
-    this._isDark.set(isDark);
+    // O atributo vem antes do signal: quem reage a isDark (ex.: gráficos) já lê os tokens novos.
     this.document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    // Classes legadas, usadas por estilos ainda não migrados (removidas na fase 6).
-    const body = this.document.body;
-    body.classList.toggle('dark-theme', isDark);
-    body.classList.toggle('light-theme', !isDark);
+    this._isDark.set(isDark);
   }
 }

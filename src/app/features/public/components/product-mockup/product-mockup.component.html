@@ -1,0 +1,93 @@
+@switch (variant()) {
+  @case ('hero') {
+    <div class="hero">
+      <div class="navegador">
+        <div class="barra"><i></i><i></i><i></i><span>meuspregos.com.br</span></div>
+        <div class="app">
+          <aside class="lateral">
+            <span class="marca"><img src="/assets/brand/meuspregos-simbolo-escuro.svg" alt="" width="20" height="20">meus pregos</span>
+            <span class="novo">+ Novo lançamento</span>
+            <span class="item ativo"><mat-icon>home</mat-icon>Início</span>
+            <span class="item"><mat-icon>receipt_long</mat-icon>Movimentações</span>
+            <span class="item"><mat-icon>sell</mat-icon>Categorias</span>
+            <span class="item"><mat-icon>event_repeat</mat-icon>Recorrências</span>
+          </aside>
+          <div class="painel">
+            <div class="cab">
+              <div><small>Boa tarde, Ana</small><b>Seu mês em resumo</b></div>
+              <span class="mes">‹ Dezembro 2026 ›</span>
+            </div>
+            <div class="saldo">
+              <div>
+                <small>Saldo previsto de dezembro</small>
+                <b class="grande">R$ 1.284,60</b>
+                <span class="frase">Sobram R$ 1.284 depois de todas as contas.</span>
+              </div>
+              <div class="renda">
+                <small>Renda comprometida · 76%</small>
+                <span class="trilho"><span style="width:76%"></span><i style="left:70%"></i></span>
+                <span class="chip-caixa">Em caixa: R$ 3.912,40</span>
+              </div>
+            </div>
+            <div class="kpis">
+              <span><small>Entradas previstas</small><b class="ent">+R$ 5.400,00</b></span>
+              <span><small>Saídas previstas</small><b>R$ 4.115,40</b></span>
+              <span><small>Já pago</small><b>R$ 2.871,10</b></span>
+              <span><small>A pagar</small><b>R$ 1.244,30</b></span>
+            </div>
+            <div class="lista">
+              <small class="tit">Contas a pagar · esta semana</small>
+              <span class="linha"><span class="data">10<em>DEZ</em></span><span class="desc">Aluguel<em>Moradia</em></span><b>−R$ 1.450,00</b><span class="chip pend">Pendente</span></span>
+              <span class="linha"><span class="data">12<em>DEZ</em></span><span class="desc">Internet<em>Assinaturas</em></span><b>−R$ 119,90</b><span class="chip pend">Pendente</span></span>
+              <span class="linha"><span class="data">15<em>DEZ</em></span><span class="desc">Cartão (3/10)<em>Compras</em></span><b>−R$ 289,00</b><span class="chip pago">Pago</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="celular">
+        <div class="tela">
+          <span class="marca-c"><img src="/assets/brand/meuspregos-simbolo.svg" alt="" width="18" height="18">meus pregos</span>
+          <small>Saldo previsto</small>
+          <b class="grande">R$ 1.284,60</b>
+          <span class="trilho"><span style="width:76%"></span></span>
+          <span class="linha-c"><span>Aluguel<em>10 dez</em></span><b>−R$ 1.450</b></span>
+          <span class="linha-c"><span>Salário<em>05 dez</em></span><b class="ent">+R$ 5.400</b></span>
+          <span class="linha-c"><span>Mercado<em>08 dez</em></span><b>−R$ 612</b></span>
+          <span class="nav-c"><i></i><i></i><i class="mais">+</i><i></i><i></i></span>
+        </div>
+      </div>
+    </div>
+  }
+  @case ('mes') {
+    <div class="recorte">
+      <div class="rosca"><span><small>Saídas</small><b>R$ 4.115</b></span></div>
+      <ul class="legenda">
+        <li><i style="background:var(--cat-1)"></i>Moradia<b>R$ 1.450</b></li>
+        <li><i style="background:var(--cat-2)"></i>Mercado<b>R$ 980</b></li>
+        <li><i style="background:var(--cat-3)"></i>Transporte<b>R$ 640</b></li>
+        <li><i style="background:var(--cat-4)"></i>Assinaturas<b>R$ 420</b></li>
+        <li><i style="background:var(--cat-6)"></i>Outros<b>R$ 625</b></li>
+      </ul>
+    </div>
+  }
+  @case ('contas') {
+    <div class="recorte coluna">
+      <small class="tit">Atrasadas</small>
+      <span class="linha"><span class="data">02<em>DEZ</em></span><span class="desc">Conta de luz<em>Moradia</em></span><span class="chip atr">Atrasado</span></span>
+      <small class="tit">Esta semana</small>
+      <span class="linha"><span class="data">10<em>DEZ</em></span><span class="desc">Aluguel<em>Moradia</em></span><span class="chip pend">Pendente</span></span>
+      <span class="linha"><span class="data">12<em>DEZ</em></span><span class="desc">Celular (5/12)<em>Compras</em></span><span class="chip pend">Pendente</span></span>
+      <span class="linha"><span class="data">14<em>DEZ</em></span><span class="desc">Streaming<em>Assinaturas</em></span><span class="chip pago">Pago</span></span>
+    </div>
+  }
+  @case ('plano') {
+    <div class="recorte coluna">
+      <small>Renda comprometida</small>
+      <b class="grande">76%</b>
+      <span class="trilho largo"><span style="width:76%"></span><i style="left:70%"></i></span>
+      <span class="frase">Sobram R$ 1.284 depois de todas as contas.</span>
+      <span class="linha-p"><span>Contas fixas</span><b>R$ 1.770/mês</b></span>
+      <span class="linha-p"><span>Parcelas ativas</span><b>3 · faltam R$ 2.037</b></span>
+    </div>
+  }
+}

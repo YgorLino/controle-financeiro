@@ -1,7 +1,5 @@
-import { Component, ChangeDetectionStrategy, inject, signal, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
+import { Component, ChangeDetectionStrategy, inject, signal, computed, OnDestroy } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -9,15 +7,17 @@ import { SubscriptionService, PixPaymentResponse } from '../../../../core/servic
 import { NotificationService } from '../../../../core/services/notification.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { AccessService } from '../../../../core/services/access.service';
-import { LogoComponent } from '../../../../shared/components/logo/logo.component';
+import { PixIconComponent } from '../../../../shared/components/pix-icon/pix-icon.component';
+import { AuthShellComponent, AuthBeneficio } from '../../../../layout/auth-shell/auth-shell.component';
 
 @Component({
   selector: 'app-subscription',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LogoComponent, 
-    CommonModule,
-    MatCardModule,
+  imports: [
+    RouterLink,
+    AuthShellComponent,
+    PixIconComponent,
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule
@@ -34,11 +34,50 @@ export class SubscriptionComponent implements OnDestroy {
 
   readonly loading = signal(false);
   readonly pixData = signal<PixPaymentResponse | null>(null);
+  readonly planoEscolhido = signal<'monthly' | 'annual' | null>(null);
+  readonly confirmado = signal(false);
+  readonly copiado = signal(false);
+
+  readonly beneficios: AuthBeneficio[] = [
+    { icon: 'pix', texto: 'Pagamento via PIX, liberação imediata' },
+    { icon: 'block', texto: 'Sem cobrança automática nem fidelidade' },
+    { icon: 'lock', texto: 'Seus dados continuam salvos' }
+  ];
+
+  readonly incluso = [
+    'Lançamentos, categorias e recorrências sem limite',
+    'Contas a pagar, parcelas e renda comprometida',
+    'Gráficos do mês e evolução de 6 meses',
+    'Exportação em CSV e tema escuro'
+  ];
+
+  /** Dias inteiros restantes de acesso (teste ou assinatura). */
+  readonly diasRestantes = computed(() => Math.ceil(this.accessService.remainingTimeMs() / 86_400_000));
+
+  readonly aviso = computed<{ tipo: 'info' | 'alerta' | 'perigo'; texto: string } | null>(() => {
+    const dias = this.diasRestantes();
+    const plural = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
+    if (this.accessService.isExpired()) {
+      const s = this.accessService.accessStatus();
+      return {
+        tipo: 'perigo',
+        texto: s?.subscription_expires_at ? 'Sua assinatura venceu. Seus dados continuam salvos.' : 'Seu teste grátis terminou. Seus dados continuam salvos.'
+      };
+    }
+    if (this.accessService.isTrial()) {
+      return { tipo: dias <= 1 ? 'alerta' : 'info', texto: dias <= 1 ? 'Seu teste grátis termina hoje.' : `Seu teste grátis termina em ${plural(dias)}.` };
+    }
+    if (this.accessService.isPaid()) {
+      return { tipo: dias <= 7 ? 'alerta' : 'info', texto: `Sua assinatura vence em ${plural(dias)}. Renovando agora, o novo período é somado ao atual.` };
+    }
+    return null;
+  });
   
   private pollingInterval: ReturnType<typeof setInterval> | null = null;
   private pollingInProgress = false;
 
   async selectPlan(plan: 'monthly' | 'annual') {
+    this.planoEscolhido.set(plan);
     this.loading.set(true);
     try {
       const data = await this.subService.createPixPayment(plan);
@@ -55,7 +94,9 @@ export class SubscriptionComponent implements OnDestroy {
     const data = this.pixData();
     if (data?.qr_code) {
       await navigator.clipboard.writeText(data.qr_code);
-      this.notify.success('Código PIX copiado!');
+      this.copiado.set(true);
+      setTimeout(() => this.copiado.set(false), 3000);
+      this.notify.success('Código PIX copiado.');
     }
   }
 
@@ -85,8 +126,10 @@ export class SubscriptionComponent implements OnDestroy {
 
       await this.auth.reloadProfile();
       this.stopPolling();
+      this.confirmado.set(true);
+      this.notify.success('Pagamento confirmado. Tudo pregado no lugar ✓');
+      await new Promise(r => setTimeout(r, 1800));
       this.pixData.set(null);
-      this.notify.success('Pagamento confirmado! Bem-vindo(a) ao Premium.');
       await this.router.navigate(['/dashboard']);
     } catch (error) {
       console.error('Error checking payment status:', error);

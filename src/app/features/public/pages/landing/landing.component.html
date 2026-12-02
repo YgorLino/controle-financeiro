@@ -1,368 +1,231 @@
-<!-- src/app/features/public/pages/landing/landing.component.html -->
-<header class="header" [class.scrolled]="isScrolled">
-  <div class="header-container">
-    <a href="/" class="logo" aria-label="Meus Pregos, página inicial">
+<a class="pular" href="#principal">Pular para o conteúdo</a>
+
+<header class="topo" [class.rolado]="isScrolled()">
+  <div class="topo-in">
+    <a routerLink="/" class="topo-marca" aria-label="Meus Pregos, página inicial">
       <app-logo [size]="32" />
     </a>
 
-    <nav class="nav-desktop">
+    <nav class="topo-nav" aria-label="Seções">
       <a href="#recursos">Recursos</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="#precos">Preços</a>
       <a href="#duvidas">Dúvidas</a>
     </nav>
 
-    <div class="actions-desktop" *ngIf="!auth.isAuthenticated()">
-      <a routerLink="/auth/login" class="btn-secondary">Entrar</a>
-      <a routerLink="/auth/register" class="btn-primary">Experimentar grátis</a>
+    <div class="topo-acoes">
+      @if (auth.isAuthenticated()) {
+        <a routerLink="/dashboard" class="btn btn-primario">Ir para o painel</a>
+      } @else {
+        <a routerLink="/auth/login" class="btn btn-secundario">Entrar</a>
+        <a routerLink="/auth/register" class="btn btn-primario">Testar grátis</a>
+      }
     </div>
 
-    <div class="actions-desktop" *ngIf="auth.isAuthenticated()">
-      <a routerLink="/dashboard" class="btn-primary">Ir para o painel</a>
-    </div>
-
-    <button class="mobile-menu-btn" (click)="toggleMobileMenu()">
-      <span class="material-icons-outlined">{{ isMobileMenuOpen ? 'close' : 'menu' }}</span>
+    <button type="button" class="topo-menu" (click)="toggleMenu()"
+            [attr.aria-expanded]="menuAberto()" aria-controls="menu-celular"
+            [attr.aria-label]="menuAberto() ? 'Fechar menu' : 'Abrir menu'">
+      <mat-icon>{{ menuAberto() ? 'close' : 'menu' }}</mat-icon>
     </button>
   </div>
 </header>
 
-<div class="mobile-menu" *ngIf="isMobileMenuOpen">
-  <a href="#recursos" (click)="toggleMobileMenu()">Recursos</a>
-  <a href="#como-funciona" (click)="toggleMobileMenu()">Como funciona</a>
-  <a href="#precos" (click)="toggleMobileMenu()">Preços</a>
-  <a href="#duvidas" (click)="toggleMobileMenu()">Dúvidas</a>
-  
-  <div class="actions-mobile" *ngIf="!auth.isAuthenticated()">
-    <a routerLink="/auth/login" class="btn-secondary btn" (click)="toggleMobileMenu()">Entrar</a>
-    <a routerLink="/auth/register" class="btn-primary btn" (click)="toggleMobileMenu()">Experimentar grátis</a>
-  </div>
-  <div class="actions-mobile" *ngIf="auth.isAuthenticated()">
-    <a routerLink="/dashboard" class="btn-primary btn" (click)="toggleMobileMenu()">Ir para o painel</a>
-  </div>
-</div>
+@if (menuAberto()) {
+  <div class="sheet-fundo" (click)="fecharMenu()"></div>
+  <nav id="menu-celular" class="sheet" aria-label="Menu">
+    <a href="#recursos" (click)="fecharMenu()">Recursos</a>
+    <a href="#como-funciona" (click)="fecharMenu()">Como funciona</a>
+    <a href="#precos" (click)="fecharMenu()">Preços</a>
+    <a href="#duvidas" (click)="fecharMenu()">Dúvidas</a>
+    <div class="sheet-acoes">
+      @if (auth.isAuthenticated()) {
+        <a routerLink="/dashboard" class="btn btn-primario" (click)="fecharMenu()">Ir para o painel</a>
+      } @else {
+        <a routerLink="/auth/register" class="btn btn-primario" (click)="fecharMenu()">Testar grátis</a>
+        <a routerLink="/auth/login" class="btn btn-secundario" (click)="fecharMenu()">Entrar</a>
+      }
+    </div>
+  </nav>
+}
 
-<main>
-  <!-- Hero Section -->
+<main id="principal">
+  <!-- Hero -->
   <section class="hero">
-    <div class="section-container">
-      <h1>Seu dinheiro, finalmente, <span class="text-gradient">faz sentido.</span></h1>
-      <p class="subtitle">Registre entradas e saídas, acompanhe o que já foi pago e descubra quanto realmente sobra — em um painel simples, direto e feito para a sua rotina.</p>
-      
-      <div class="hero-actions">
-        <a routerLink="/auth/register" class="btn-primary">Experimentar grátis por 3 dias</a>
-        <a href="#como-funciona" class="btn-secondary">Ver como funciona</a>
+    <div class="sec">
+      <p class="sobretitulo">Dinheiro pregado, mês tranquilo.</p>
+      <h1 class="hero-titulo">Cada real no seu lugar.</h1>
+      <p class="hero-sub">
+        Registre entradas e saídas, acompanhe contas e parcelas e saiba quanto sobra no mês,
+        num painel simples feito para a sua rotina.
+      </p>
+      <div class="hero-acoes">
+        <a routerLink="/auth/register" class="btn btn-primario btn-grande">Testar grátis por 3 dias</a>
+        <a href="#como-funciona" class="btn btn-secundario btn-grande">Ver como funciona</a>
       </div>
-      <p class="microcopy"><span class="material-icons-outlined icon">check_circle</span> Sem cartão. Acesso completo. Nenhuma cobrança automática.</p>
-      
-      <div class="hero-mockup">
-        <div class="browser-frame">
-          <div class="browser-header">
-            <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
-            <span class="browser-label">Demonstração com dados fictícios</span>
-          </div>
-          <picture class="hero-tour">
-            <source media="(prefers-reduced-motion: reduce)" srcset="/assets/marketing/dashboard-desktop.webp" type="image/webp">
-            <img src="/assets/marketing/controle-financeiro-tour.gif" alt="Demonstração animada do dashboard, movimentações, recorrências e categorias" fetchpriority="high" decoding="async">
-          </picture>
-        </div>
-        
-        <div class="mobile-mockup">
-          <img src="/assets/marketing/dashboard-mobile.png" alt="Visão responsiva do dashboard no celular" decoding="async">
-        </div>
+      <p class="confianca"><mat-icon aria-hidden="true">verified_user</mat-icon>Sem cartão. Sem cobrança automática. Paga só se gostar, via PIX.</p>
+
+      <div class="hero-produto">
+        <app-product-mockup variant="hero" />
+        <p class="t-legenda nota-demo">Demonstração com dados fictícios.</p>
       </div>
     </div>
   </section>
 
-  <!-- Benefits (Bento) -->
-  <section id="recursos" class="benefits">
-    <div class="section-container">
-      <div class="section-header">
-        <h2>Feito para a sua vida financeira real</h2>
-        <p>Esqueça planilhas complexas. Criamos uma ferramenta para você entender seu mês sem perder horas configurando relatórios.</p>
-      </div>
+  <!-- Benefícios -->
+  <section id="recursos" class="beneficios">
+    <div class="sec">
+      <header class="sec-cab">
+        <p class="t-rotulo">Recursos</p>
+        <h2 class="sec-titulo">Feito para o mês de verdade, não para planilha.</h2>
+      </header>
 
-      <div class="bento-grid">
-        <div class="bento-card large">
-          <div class="icon-wrapper">
-            <span class="material-icons-outlined">insert_chart_outlined</span>
-          </div>
-          <h3>Entenda seu mês em segundos</h3>
-          <p>Entradas, saídas, saldo atual e contas pendentes reunidos em uma única visão clara e objetiva. Chega de surpresas no fim do mês.</p>
+      <article class="beneficio">
+        <div class="beneficio-texto">
+          <span class="beneficio-icone"><mat-icon aria-hidden="true">calendar_month</mat-icon></span>
+          <h3>Veja o mês inteiro em segundos</h3>
+          <p>Entradas, saídas, o que já foi pago e o que falta, num painel só. Saiba para onde foi o dinheiro sem montar relatório.</p>
         </div>
+        <app-product-mockup variant="mes" />
+      </article>
 
-        <div class="bento-card">
-          <div class="icon-wrapper green">
-            <span class="material-icons-outlined">event_note</span>
-          </div>
-          <h3>Não esqueça mais uma conta</h3>
-          <p>Cadastre despesas recorrentes, compras parceladas e vencimentos futuros e seja avisado do que falta pagar.</p>
+      <article class="beneficio invertido">
+        <div class="beneficio-texto">
+          <span class="beneficio-icone"><mat-icon aria-hidden="true">notifications</mat-icon></span>
+          <h3>Nunca mais esqueça uma conta</h3>
+          <p>Contas a pagar agrupadas por vencimento, recorrências que se repetem sozinhas e parcelas contadas uma a uma. Marcou como pago, sumiu da lista.</p>
         </div>
+        <app-product-mockup variant="contas" />
+      </article>
 
-        <div class="bento-card">
-          <div class="icon-wrapper green">
-            <span class="material-icons-outlined">check_circle_outline</span>
-          </div>
-          <h3>Saiba o que já foi pago</h3>
-          <p>Separe contas pagas, pendentes e atrasadas sem depender de anotações confusas em planilhas.</p>
-        </div>
-
-        <div class="bento-card large">
-          <div class="icon-wrapper">
-            <span class="material-icons-outlined">trending_up</span>
-          </div>
+      <article class="beneficio">
+        <div class="beneficio-texto">
+          <span class="beneficio-icone"><mat-icon aria-hidden="true">savings</mat-icon></span>
           <h3>Planeje antes de gastar</h3>
-          <p>Veja o saldo atual, o saldo previsto e descubra exatamente quanto da sua renda já está comprometido com as contas cadastradas.</p>
+          <p>A renda comprometida mostra quanto do salário já tem dono. Você sabe o que sobra antes de passar o cartão.</p>
         </div>
-
-        <div class="bento-card">
-          <div class="icon-wrapper green">
-            <span class="material-icons-outlined">palette</span>
-          </div>
-          <h3>Tudo organizado do seu jeito</h3>
-          <p>Crie categorias personalizadas com cores e ícones para identificar rapidamente para onde o seu dinheiro está indo.</p>
-        </div>
-
-        <div class="bento-card">
-          <div class="icon-wrapper">
-            <span class="material-icons-outlined">smartphone</span>
-          </div>
-          <h3>Acesse onde estiver</h3>
-          <p>Interface responsiva pensada para funcionar com a mesma fluidez tanto no computador quanto na tela do seu celular.</p>
-        </div>
-      </div>
+        <app-product-mockup variant="plano" />
+      </article>
     </div>
   </section>
 
-  <!-- Demo Tabs -->
-  <section class="demo bg-light">
-    <div class="section-container">
-      <div class="section-header">
-        <h2>Conheça a plataforma por dentro</h2>
-        <p>Um ambiente seguro, limpo e direto ao ponto para organizar suas finanças.</p>
-      </div>
-
-      <div class="demo-layout">
-        <div class="demo-tabs">
-          <button [class.active]="activeDemoTab === 'visao'" (click)="setDemoTab('visao')">
-            <h4>Visão geral</h4>
-            <p>Entradas e saídas; Saldo atual; Valores pagos e pendentes; Renda comprometida; Despesas por categoria e Gráfico de resumo.</p>
-          </button>
-          
-          <button [class.active]="activeDemoTab === 'movimentacoes'" (click)="setDemoTab('movimentacoes')">
-            <h4>Movimentações</h4>
-            <p>Adicionar entradas/saídas, filtrar por mês, saldo atual x previsto, ações em lote, exportar CSV e muito mais.</p>
-          </button>
-          
-          <button [class.active]="activeDemoTab === 'recorrencias'" (click)="setDemoTab('recorrencias')">
-            <h4>Recorrências</h4>
-            <p>Assinaturas fixas, compras parceladas e geração automática de lançamentos mensais, semanais ou anuais.</p>
-          </button>
-
-          <button [class.active]="activeDemoTab === 'categorias'" (click)="setDemoTab('categorias')">
-            <h4>Categorias</h4>
-            <p>Separe despesas de receitas. Aplique cores vibrantes e personalize a taxonomia do seu orçamento.</p>
-          </button>
-        </div>
-
-        <div class="demo-content">
-          <img *ngIf="activeDemoTab === 'visao'" src="/assets/marketing/demo-visao.png" alt="Dashboard com resumo financeiro, saldo e gráficos" loading="eager" decoding="async">
-          <img *ngIf="activeDemoTab === 'movimentacoes'" src="/assets/marketing/demo-movimentacoes.webp" alt="Tela de movimentações com entradas, saídas, filtros e status" loading="lazy" decoding="async">
-          <img *ngIf="activeDemoTab === 'recorrencias'" src="/assets/marketing/demo-recorrencias.webp" alt="Tela de recorrências com assinaturas e parcelas mensais" loading="lazy" decoding="async">
-          <img *ngIf="activeDemoTab === 'categorias'" src="/assets/marketing/demo-categorias.webp" alt="Tela de categorias personalizadas por cor e tipo" loading="lazy" decoding="async">
-        </div>
-      </div>
+  <!-- Como funciona -->
+  <section id="como-funciona" class="como">
+    <div class="sec">
+      <header class="sec-cab centro">
+        <p class="t-rotulo">Como funciona</p>
+        <h2 class="sec-titulo">Três passos e o mês está no lugar.</h2>
+      </header>
+      <ol class="passos">
+        <li>
+          <span class="passo-n">1</span>
+          <h3>Crie a conta</h3>
+          <p>Em menos de um minuto, sem cartão. Você ganha 3 dias com tudo liberado.</p>
+        </li>
+        <li>
+          <span class="passo-n">2</span>
+          <h3>Prenda suas contas</h3>
+          <p>Cadastre salário, contas fixas e parcelas. As recorrências se repetem sozinhas.</p>
+        </li>
+        <li>
+          <span class="passo-n">3</span>
+          <h3>Acompanhe o que sobra</h3>
+          <p>Marque o que pagou e veja, a qualquer momento, quanto ainda sobra no mês.</p>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <!-- How It Works -->
-  <section id="como-funciona" class="how-it-works">
-    <div class="section-container">
-      <div class="section-header">
-        <h2>Comece a controlar o seu dinheiro hoje</h2>
-        <p>Não há tempo a perder. Criamos um processo rápido para você entrar e começar a organizar.</p>
-      </div>
+  <!-- Preços -->
+  <section id="precos" class="precos">
+    <div class="sec">
+      <header class="sec-cab centro">
+        <p class="t-rotulo">Preços</p>
+        <h2 class="sec-titulo">Simples, sem fidelidade e sem surpresa.</h2>
+        <p class="sec-sub">Teste de graça. Se gostar, paga via PIX. Nada é cobrado sozinho.</p>
+      </header>
 
-      <div class="steps-grid">
-        <div class="step">
-          <div class="step-number">1</div>
-          <h3>Crie sua conta</h3>
-          <p>Cadastre-se gratuitamente em segundos, sem informar cartão de crédito.</p>
-        </div>
-        
-        <div class="step">
-          <div class="step-number">2</div>
-          <h3>Adicione sua rotina</h3>
-          <p>Registre entradas, despesas, vencimentos e automatize recorrências.</p>
-        </div>
-        
-        <div class="step">
-          <div class="step-number">3</div>
-          <h3>Acompanhe a sobra</h3>
-          <p>Veja seu mês com clareza e tome decisões de gasto com mais segurança.</p>
-        </div>
-      </div>
-
-      <div class="how-cta">
-        <a routerLink="/auth/register" class="btn-primary">Começar meus 3 dias grátis</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Pricing -->
-  <section id="precos" class="pricing bg-light">
-    <div class="section-container">
-      <div class="section-header">
-        <h2>Planos simples, diretos e sem surpresas</h2>
-        <p>Experimente grátis. Se não for para você, cancele antes de pagar qualquer coisa.</p>
-      </div>
-
-      <div class="pricing-grid">
-        <!-- Teste -->
-        <div class="price-card">
-          <h3 class="plan-name">Teste Gratuito</h3>
-          <div class="price">
-            <span class="currency">R$</span>0<span class="period"></span>
-          </div>
-          <div class="savings">Sem compromisso</div>
-          
-          <ul class="features">
-            <li><span class="material-icons-outlined">check</span> 3 dias de acesso completo</li>
-            <li><span class="material-icons-outlined">check</span> Sem precisar de cartão</li>
-            <li><span class="material-icons-outlined">check</span> Sem cobrança automática</li>
-            <li><span class="material-icons-outlined">check</span> Todos os recursos disponíveis</li>
+      <div class="planos">
+        <article class="plano">
+          <h3 class="plano-nome">Teste grátis</h3>
+          <p class="plano-preco"><span class="valor">R$ 0</span></p>
+          <p class="plano-nota">3 dias, acesso completo</p>
+          <ul>
+            <li><mat-icon aria-hidden="true">check</mat-icon>Todos os recursos</li>
+            <li><mat-icon aria-hidden="true">check</mat-icon>Sem cartão</li>
+            <li><mat-icon aria-hidden="true">check</mat-icon>Sem cobrança automática</li>
           </ul>
-          
-          <a routerLink="/auth/register" class="btn-outline">Experimentar grátis</a>
-        </div>
+          <a routerLink="/auth/register" class="btn btn-secundario">Começar o teste</a>
+        </article>
 
-        <!-- Anual -->
-        <div class="price-card highlight">
-          <div class="badge">Melhor custo-benefício</div>
-          <h3 class="plan-name">Plano Anual</h3>
-          <div class="price">
-            <span class="currency">R$</span>80<span class="period">/ano</span>
-          </div>
-          <div class="savings">Economize R$ 38,80 por ano</div>
-          
-          <ul class="features">
-            <li><span class="material-icons-outlined">check</span> Equivalente a R$ 6,67 por mês</li>
-            <li><span class="material-icons-outlined">check</span> Acesso completo por 365 dias</li>
-            <li><span class="material-icons-outlined">check</span> Sem renovação automática</li>
-            <li><span class="material-icons-outlined">check</span> Pagamento fácil e seguro via PIX</li>
+        <article class="plano">
+          <h3 class="plano-nome">Mensal</h3>
+          <p class="plano-preco"><span class="valor">R$ 9,90</span><span class="periodo">/mês</span></p>
+          <p class="plano-nota">Acesso completo por 30 dias</p>
+          <ul>
+            <li><mat-icon aria-hidden="true">check</mat-icon>Todos os recursos</li>
+            <li><mat-icon aria-hidden="true">check</mat-icon>Sem renovação automática</li>
+            <li><app-pix-icon />Pagamento via PIX</li>
           </ul>
-          
-          <a routerLink="/auth/register" class="btn-primary">Assinar anual</a>
-        </div>
+          <a routerLink="/auth/register" class="btn btn-secundario">Assinar mensal</a>
+        </article>
 
-        <!-- Mensal -->
-        <div class="price-card">
-          <h3 class="plan-name">Plano Mensal</h3>
-          <div class="price">
-            <span class="currency">R$</span>9,90<span class="period">/mês</span>
-          </div>
-          <div class="savings">Acesso de curto prazo</div>
-          
-          <ul class="features">
-            <li><span class="material-icons-outlined">check</span> Acesso completo por 30 dias</li>
-            <li><span class="material-icons-outlined">check</span> Sem renovação automática</li>
-            <li><span class="material-icons-outlined">check</span> Pagamento fácil e seguro via PIX</li>
+        <article class="plano destaque">
+          <span class="selo">Mais escolhido</span>
+          <h3 class="plano-nome">Anual</h3>
+          <p class="plano-preco"><span class="valor">R$ 80</span><span class="periodo">/ano</span></p>
+          <p class="plano-nota">Equivale a R$ 6,67/mês · economize R$ 38,80</p>
+          <ul>
+            <li><mat-icon aria-hidden="true">check</mat-icon>Todos os recursos por 365 dias</li>
+            <li><mat-icon aria-hidden="true">check</mat-icon>Sem renovação automática</li>
+            <li><app-pix-icon />Pagamento via PIX</li>
           </ul>
-          
-          <a routerLink="/auth/register" class="btn-outline">Assinar mensal</a>
-        </div>
+          <a routerLink="/auth/register" class="btn btn-primario">Assinar anual</a>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section id="duvidas" class="faq">
-    <div class="section-container">
-      <div class="section-header">
-        <h2>Dúvidas frequentes</h2>
-      </div>
-
-      <div class="faq-grid">
-        <div class="faq-item">
-          <h4>Preciso cadastrar cartão para testar?</h4>
-          <p>Não. O teste gratuito dura 3 dias e não solicita cartão. Você só realiza o pagamento via PIX se decidir assinar após esse período.</p>
-        </div>
-        
-        <div class="faq-item">
-          <h4>Vou receber alguma cobrança automática?</h4>
-          <p>Não. Ao final do teste, você decide ativamente se deseja assinar e realiza o pagamento via PIX. Não guardamos dados do seu cartão ou conta.</p>
-        </div>
-        
-        <div class="faq-item">
-          <h4>O que acontece depois dos 3 dias?</h4>
-          <p>O acesso às funcionalidades fica pausado, mas seus dados permanecem seguros e salvos. Ao assinar, você continua exatamente de onde parou.</p>
-        </div>
-        
-        <div class="faq-item">
-          <h4>Posso usar no celular?</h4>
-          <p>Sim. O sistema possui uma interface responsiva projetada especificamente para funcionar tão bem no celular quanto no computador.</p>
-        </div>
-        
-        <div class="faq-item">
-          <h4>Quais recursos estão incluídos?</h4>
-          <p>Dashboard analítico, movimentações por mês, criação de categorias personalizadas, recorrências, acompanhamento de contas pagas e pendentes, além de exportação CSV de todos os dados.</p>
-        </div>
-        
-        <div class="faq-item">
-          <h4>Como funciona o pagamento?</h4>
-          <p>O pagamento é realizado exclusivamente via PIX através do Mercado Pago. Depois da confirmação, que geralmente leva segundos, o acesso é liberado automaticamente.</p>
-        </div>
+  <!-- Dúvidas -->
+  <section id="duvidas" class="duvidas">
+    <div class="sec estreita">
+      <header class="sec-cab centro">
+        <p class="t-rotulo">Dúvidas</p>
+        <h2 class="sec-titulo">Perguntas frequentes</h2>
+      </header>
+      <div class="faq">
+        @for (item of faq; track item.p) {
+          <details>
+            <summary>{{ item.p }}<mat-icon aria-hidden="true">expand_more</mat-icon></summary>
+            <p>{{ item.r }}</p>
+          </details>
+        }
       </div>
     </div>
   </section>
 
-  <!-- Final CTA -->
-  <section class="final-cta">
-    <div class="section-container">
-      <h2>Três dias podem mudar a forma como você enxerga seu dinheiro.</h2>
-      <p>Experimente todos os recursos, sem cartão e sem compromisso.</p>
-      
-      <a routerLink="/auth/register" class="btn-white">Criar minha conta grátis</a>
-      <span class="microcopy">Você só paga se decidir continuar.</span>
+  <!-- CTA final -->
+  <section class="cta">
+    <div class="sec cta-in">
+      <img src="/assets/brand/meuspregos-simbolo-escuro.svg" alt="" width="112" height="112" loading="lazy" class="cta-simbolo">
+      <div>
+        <h2 class="cta-titulo">Três dias para ver o mês com outros olhos.</h2>
+        <p>Teste tudo, sem cartão e sem compromisso. Você só paga se decidir continuar.</p>
+        <a routerLink="/auth/register" class="btn btn-primario btn-grande">Criar minha conta grátis</a>
+      </div>
     </div>
   </section>
 </main>
 
-<footer class="footer">
-  <div class="footer-grid">
-    <div class="brand">
-      <a href="/" class="logo" aria-label="Meus Pregos, página inicial">
-        <app-logo [size]="32" variant="escuro" />
-      </a>
-      <p>A ferramenta mais simples e direta para você assumir o controle do seu dinheiro sem complicação.</p>
-    </div>
-    
-    <div class="links-column">
-      <h4>Produto</h4>
-      <ul>
-        <li><a href="#recursos">Recursos</a></li>
-        <li><a href="#precos">Preços e planos</a></li>
-        <li><a routerLink="/auth/login">Entrar</a></li>
-        <li><a routerLink="/auth/register">Cadastrar gratuitamente</a></li>
-      </ul>
-    </div>
-    
-    <div class="links-column">
-      <h4>Dúvidas & Ajuda</h4>
-      <ul>
-        <li><a href="#como-funciona">Como funciona</a></li>
-        <li><a href="#duvidas">FAQ</a></li>
-      </ul>
-    </div>
-  </div>
-  
-  <div class="footer-bottom">
-    <div class="copyright">
-      &copy; {{ currentYear }} Meus Pregos. Todos os direitos reservados.
-    </div>
-    <div class="links">
-      <a href="#">Termos de Uso</a>
-      <a href="#">Política de Privacidade</a>
-    </div>
+<footer class="rodape">
+  <div class="sec rodape-in">
+    <a routerLink="/" aria-label="Meus Pregos, página inicial"><app-logo [size]="28" /></a>
+    <nav class="rodape-links" aria-label="Links do rodapé">
+      <a href="#precos">Preços</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a routerLink="/auth/login">Entrar</a>
+      <a href="#" aria-disabled="true">Termos de uso</a>
+      <a href="#" aria-disabled="true">Privacidade</a>
+    </nav>
+    <p class="t-legenda">© {{ currentYear }} Meus Pregos · Cada real no seu lugar.</p>
   </div>
 </footer>

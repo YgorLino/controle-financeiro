@@ -1,0 +1,100 @@
+// src/styles/_auth.scss
+// Formulários das telas de autenticação (login, cadastro, senha) e assinatura.
+
+.auth-cabecalho { margin-bottom: var(--space-8); }
+.auth-titulo {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--grafite);
+  @media (max-width: 600px) { font-size: 28px; }
+}
+.auth-sub { margin-top: var(--space-2); color: var(--aco); font-size: 15px; }
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  .mat-mdc-form-field { margin-bottom: var(--space-1); }
+}
+
+.auth-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.auth-linha .campo-rotulo { margin-bottom: 6px; }
+.auth-link-pequeno { font-size: 13px; font-weight: 600; }
+
+.auth-enviar {
+  width: 100%;
+  margin-top: var(--space-2);
+  mat-spinner, .mat-mdc-progress-spinner { --mdc-circular-progress-active-indicator-color: var(--texto-sobre-verde); }
+}
+
+.auth-rodape {
+  margin-top: var(--space-6);
+  text-align: center;
+  color: var(--aco);
+  font-size: 15px;
+  a { font-weight: 600; }
+}
+
+.alerta-erro {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-2) 0;
+  border-radius: var(--radius-md);
+  background: var(--perigo-suave);
+  color: var(--perigo);
+  font-size: 14px;
+  line-height: 20px;
+  mat-icon { flex: none; }
+  a { color: inherit; text-decoration: underline; font-weight: 600; }
+}
+
+.auth-sucesso {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+
+  .icone-sucesso {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--verde-suave);
+    color: var(--verde);
+    mat-icon { font-size: 28px; width: 28px !important; height: 28px !important; }
+  }
+  .icone-sucesso.alerta { background: var(--alerta-suave); color: var(--alerta); }
+  .auth-email { font-weight: 700; color: var(--grafite); word-break: break-all; }
+  .acoes { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; margin-top: var(--space-2); }
+  .acoes .mdc-button { width: 100%; }
+}
+
+// Medidor de força da senha
+.forca {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: -2px 0 var(--space-3);
+  font-size: 13px;
+  color: var(--aco);
+
+  .barras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 88px; flex: none; }
+  .barras span { height: 4px; border-radius: var(--radius-pill); background: var(--borda); }
+  &.n1 .barras span:nth-child(-n+1) { background: var(--perigo); }
+  &.n2 .barras span:nth-child(-n+2) { background: var(--alerta); }
+  &.n3 .barras span:nth-child(-n+3) { background: var(--verde); }
+  &.n4 .barras span:nth-child(-n+4) { background: var(--verde); }
+}
+
+.auth-esqueci { display: flex; justify-content: flex-end; margin: -4px 0 var(--space-2); }
+.erro-texto { color: var(--perigo); margin: -4px 0 var(--space-2); }

@@ -1,92 +1,39 @@
-.dialog-header {
+:host { display: block; }
+
+.caixa {
+  border: 1px solid var(--borda);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  background: var(--superficie-2);
+}
+
+.linha-topo {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 24px 24px 0;
-  
-  .icon-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    
-    &.success {
-      background: rgba(16, 185, 129, 0.1);
-      color: #10b981;
-    }
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--cm-text);
-  }
+  align-items: baseline;
+  justify-content: space-between;
+  .contagem { font-weight: 700; color: var(--grafite); }
 }
 
-.dialog-message {
-  margin: 16px 0 24px;
-  color: var(--cm-text-light);
-  font-size: 0.95rem;
-  line-height: 1.5;
-  strong { color: var(--cm-text); }
-}
+.slider { width: 100%; margin: 0; }
 
-.amortization-box {
-  border: 1px solid var(--cm-border);
-  border-radius: 12px;
-  padding: 16px;
-  background: var(--cm-card-bg);
+.resumo {
+  margin: var(--space-3) 0 0;
 
-  .box-header {
+  > div {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-    
-    .box-title {
-      font-weight: 500;
-      color: var(--cm-text);
-    }
-    
-    .box-value {
-      font-weight: 600;
-      color: var(--cm-primary);
-      background: rgba(99, 102, 241, 0.1);
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 0.85rem;
-    }
+    gap: var(--space-3);
+    padding: 6px 0;
+    font-size: 14px;
   }
+  dt { color: var(--aco); }
+  dd { margin: 0; color: var(--grafite); font-weight: 600; }
 
-  .amortize-slider {
-    width: 100%;
-    margin-bottom: 24px;
-  }
-
-  .summary {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-
-    .summary-item {
-      display: flex;
-      justify-content: space-between;
-      color: var(--cm-text-light);
-      font-size: 0.9rem;
-
-      &.total {
-        margin-top: 4px;
-        color: var(--cm-text);
-        font-weight: 600;
-        font-size: 1rem;
-        
-        .total-value {
-          color: var(--cm-primary);
-        }
-      }
-    }
+  .total {
+    margin-top: 4px;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--borda);
+    dt { color: var(--grafite); font-weight: 700; }
+    dd { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
   }
 }

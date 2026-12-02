@@ -1,0 +1,150 @@
+// src/styles/_dialogs.scss
+// Estrutura comum dos diálogos (lançamento, categoria, confirmações) e
+// controles segmentados usados em formulários e filtros.
+
+.mp-dialog .mat-mdc-dialog-container .mdc-dialog__surface {
+  border-radius: var(--radius-lg);
+}
+
+// No celular o diálogo vira bottom sheet: cantos só em cima e alça de arrastar.
+.mp-sheet .mat-mdc-dialog-container .mdc-dialog__surface {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-bottom: 0;
+}
+.mp-sheet .dlg::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--borda);
+  margin: 8px auto 0;
+}
+
+.dlg {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  color: var(--grafite);
+}
+
+.dlg-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 20px var(--space-6) var(--space-3);
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--grafite);
+  }
+  .dlg-sub { margin: 4px 0 0; font-size: 14px; color: var(--aco); }
+}
+
+.dlg-corpo.mat-mdc-dialog-content {
+  padding: var(--space-2) var(--space-6) var(--space-4);
+  color: var(--grafite);
+  // Cabeçalho e botões ficam fixos; só o meio rola.
+  max-height: calc(90vh - 150px);
+  overflow: auto;
+}
+.mp-sheet .dlg-corpo.mat-mdc-dialog-content { max-height: calc(92vh - 150px); }
+
+.dlg-acoes.mat-mdc-dialog-actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-6) 20px;
+  border-top: 1px solid var(--borda);
+  min-height: 0;
+
+  .mat-mdc-button-base { min-width: 104px; }
+}
+
+.dlg-campo { margin-bottom: var(--space-2); }
+.dlg-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+@media (max-width: 599px) {
+  .dlg-cabecalho { padding: var(--space-4) var(--space-4) var(--space-2); }
+  .dlg-corpo.mat-mdc-dialog-content { padding: var(--space-2) var(--space-4) var(--space-4); }
+  .dlg-acoes.mat-mdc-dialog-actions {
+    padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+    .mat-mdc-button-base { flex: 1; }
+  }
+  .dlg-linha { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+// ── Controle segmentado (radiogroup acessível) ───────────────────────────
+.segmentado {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--superficie-2);
+  border: 1px solid var(--borda);
+
+  &.largo { display: flex; width: 100%; > button { flex: 1; } }
+
+  > button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--aco);
+    font: 600 14px/1 var(--font-sans);
+    height: 36px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+
+    .mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+    &:hover { color: var(--grafite); }
+    &:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+    &[aria-checked='true'], &[aria-pressed='true'] {
+      background: var(--superficie);
+      color: var(--grafite);
+      box-shadow: 0 0 0 1px var(--borda-forte), var(--shadow-card);
+    }
+    &.entrada[aria-checked='true'] { color: var(--entrada); }
+    &.saida[aria-checked='true'] { color: var(--saida); }
+  }
+}
+
+// ── Botão de ícone "⋯" e afins em listas ─────────────────────────────────
+.mais-acoes.mat-mdc-icon-button { color: var(--aco); }
+
+// ── Auxiliares de formulário ─────────────────────────────────────────────
+.bloco { margin-bottom: var(--space-4); }
+.opcional { font-weight: 400; color: var(--aco); }
+
+.rotulo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .nova-cat { height: 28px; margin-top: -4px; }
+}
+
+.cat-opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  .mat-icon { font-size: 18px; width: 18px; height: 18px; margin: 0; }
+}
+
+.mat-mdc-menu-item.perigo, .mat-mdc-menu-item.perigo .mat-icon { color: var(--perigo); }

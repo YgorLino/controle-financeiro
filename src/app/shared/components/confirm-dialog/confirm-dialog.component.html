@@ -1,20 +1,14 @@
-<div class="confirm-dialog">
-      <div mat-dialog-title class="dialog-title">
-        <mat-icon *ngIf="data.danger" class="warn-icon">warning</mat-icon>
-        {{ data.title }}
-      </div>
-      <mat-dialog-content>
-        <p>{{ data.message }}</p>
-      </mat-dialog-content>
-      <mat-dialog-actions align="end">
-        <button mat-button (click)="cancel()">
-          {{ data.cancelLabel ?? 'Cancelar' }}
-        </button>
-        <button
-          mat-flat-button
-          [color]="data.danger ? 'warn' : 'primary'"
-          (click)="confirm()">
-          {{ data.confirmLabel ?? 'Confirmar' }}
-        </button>
-      </mat-dialog-actions>
-    </div>
+<div class="dlg" role="alertdialog" aria-labelledby="conf-titulo" aria-describedby="conf-msg">
+  <header class="dlg-cabecalho">
+    <h2 mat-dialog-title id="conf-titulo">{{ data.title }}</h2>
+  </header>
+  <mat-dialog-content class="dlg-corpo">
+    <p id="conf-msg" class="msg">{{ data.message }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions class="dlg-acoes">
+    <button mat-button type="button" (click)="cancel()" cdkFocusInitial>{{ data.cancelLabel ?? 'Cancelar' }}</button>
+    <button mat-flat-button type="button" [color]="data.danger ? 'warn' : 'primary'" (click)="confirm()">
+      {{ data.confirmLabel ?? 'Confirmar' }}
+    </button>
+  </mat-dialog-actions>
+</div>

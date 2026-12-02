@@ -1,9 +1,10 @@
 // src/app/features/auth/pages/register/register.component.ts
 import {
-  Component, ChangeDetectionStrategy, inject, signal
+  Component, ChangeDetectionStrategy, inject, signal, computed, DestroyRef,
+  ElementRef, viewChild, afterNextRender
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterLink, Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -12,6 +13,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { createCooldown } from '../../../../shared/utils/cooldown';
+import { forcaSenha, mensagemErroAuth, ROTULO_FORCA } from '../auth-errors';
 
 function passwordMatch(control: AbstractControl) {
   const password = control.get('password')?.value;
@@ -24,21 +27,23 @@ function passwordMatch(control: AbstractControl) {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule, RouterLink, ReactiveFormsModule,
+    RouterLink, ReactiveFormsModule,
     MatFormFieldModule, MatInputModule,
     MatButtonModule, MatIconModule, MatProgressSpinnerModule
   ],
-  templateUrl: './register.component.html',
-  styleUrl: './register.component.scss'
+  templateUrl: './register.component.html'
 })
 export class RegisterComponent {
   private readonly auth = inject(AuthService);
   private readonly notify = inject(NotificationService);
-  private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
+  private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
 
   readonly loading = signal(false);
   readonly showPwd = signal(false);
+  readonly erro = signal<string | null>(null);
+  readonly enviadoPara = signal<string | null>(null);
+  readonly cooldown = createCooldown(inject(DestroyRef));
 
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
@@ -47,21 +52,50 @@ export class RegisterComponent {
     confirmPassword: ['', [Validators.required]]
   }, { validators: passwordMatch });
 
+  private readonly senha = toSignal(this.form.controls.password.valueChanges, { initialValue: '' });
+  readonly forca = computed(() => forcaSenha(this.senha() ?? ''));
+  readonly rotuloForca = computed(() => ROTULO_FORCA[this.forca()]);
+
+  constructor() {
+    afterNextRender(() => this.nameInput()?.nativeElement.focus());
+  }
+
+  confirmacaoInvalida(): boolean {
+    const c = this.form.get('confirmPassword');
+    return !!c?.touched && this.form.hasError('passwordMismatch') && !c.hasError('required');
+  }
+
   async onSubmit(): Promise<void> {
+    this.erro.set(null);
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.loading.set(true);
     try {
-      await this.auth.signUp(
-        this.form.value.email!,
-        this.form.value.password!,
-        this.form.value.name!
-      );
-      this.notify.success('Conta criada! Verifique seu e-mail para confirmar.');
-      this.router.navigate(['/auth/login']);
+      await this.cadastrar();
+      this.enviadoPara.set(this.form.value.email!);
+      this.cooldown.iniciar(60);
     } catch (err: any) {
-      this.notify.error(err?.message ?? 'Não foi possível criar sua conta.');
+      this.erro.set(mensagemErroAuth(err, 'Não foi possível criar sua conta. Tente de novo em instantes.'));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Reenvia o e-mail de confirmação repetindo o cadastro (o Supabase reenvia para contas não confirmadas). */
+  async reenviar(): Promise<void> {
+    if (this.cooldown.restante() > 0) return;
+    this.loading.set(true);
+    try {
+      await this.cadastrar();
+      this.notify.success('Enviamos o e-mail de novo.');
+      this.cooldown.iniciar(60);
+    } catch (err: any) {
+      this.notify.error(mensagemErroAuth(err, 'Não foi possível reenviar agora. Tente em instantes.'));
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  private cadastrar() {
+    return this.auth.signUp(this.form.value.email!, this.form.value.password!, this.form.value.name!);
   }
 }

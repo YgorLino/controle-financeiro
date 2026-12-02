@@ -1,57 +1,38 @@
 // src/app/shared/components/month-selector/month-selector.component.ts
 import {
-  Component, Input, Output, EventEmitter,
-  ChangeDetectionStrategy, OnInit, signal
+  ChangeDetectionStrategy, Component, computed, input, output
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { format, addMonths, subMonths, startOfMonth, isEqual } from 'date-fns';
+import { addMonths, format, isEqual, startOfMonth, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
+/**
+ * Seletor de mês em pílula (‹ Dezembro 2026 ›). Usado em Início, Movimentações
+ * e Recorrências; a sincronização com ?mes=AAAA-MM fica no MonthStateService.
+ */
 @Component({
   selector: 'app-month-selector',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, MatButtonModule, MatIconModule, MatTooltipModule],
+  imports: [MatIconModule, MatTooltipModule],
   templateUrl: './month-selector.component.html',
   styleUrl: './month-selector.component.scss'
 })
-export class MonthSelectorComponent implements OnInit {
-  @Input() currentDate: Date = startOfMonth(new Date());
-  @Output() monthChanged = new EventEmitter<Date>();
+export class MonthSelectorComponent {
+  readonly currentDate = input<Date>(startOfMonth(new Date()));
+  readonly monthChanged = output<Date>();
 
-  private _date = signal<Date>(startOfMonth(new Date()));
+  private readonly month = computed(() => startOfMonth(this.currentDate()));
 
-  monthLabel = () => {
-    const label = format(this._date(), 'MMMM yyyy', { locale: ptBR });
+  readonly monthLabel = computed(() => {
+    const label = format(this.month(), 'MMMM yyyy', { locale: ptBR });
     return label.charAt(0).toUpperCase() + label.slice(1);
-  };
+  });
 
-  ngOnInit(): void {
-    this._date.set(startOfMonth(this.currentDate));
-  }
+  readonly isCurrentMonth = computed(() => isEqual(this.month(), startOfMonth(new Date())));
 
-  isCurrentMonth(): boolean {
-    return isEqual(this._date(), startOfMonth(new Date()));
-  }
-
-  prev(): void {
-    const d = subMonths(this._date(), 1);
-    this._date.set(d);
-    this.monthChanged.emit(d);
-  }
-
-  next(): void {
-    const d = addMonths(this._date(), 1);
-    this._date.set(d);
-    this.monthChanged.emit(d);
-  }
-
-  goToToday(): void {
-    const d = startOfMonth(new Date());
-    this._date.set(d);
-    this.monthChanged.emit(d);
-  }
+  prev(): void { this.monthChanged.emit(subMonths(this.month(), 1)); }
+  next(): void { this.monthChanged.emit(addMonths(this.month(), 1)); }
+  goToToday(): void { this.monthChanged.emit(startOfMonth(new Date())); }
 }

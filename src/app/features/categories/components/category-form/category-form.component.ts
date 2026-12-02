@@ -1,30 +1,33 @@
 // src/app/features/categories/components/category-form/category-form.component.ts
 import {
-  Component, ChangeDetectionStrategy, inject, signal, OnInit, Inject
+  Component, ChangeDetectionStrategy, inject, signal, OnInit
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CategoryService } from '../../../../core/services/category.service';
 import { NotificationService } from '../../../../core/services/notification.service';
-import { Category, CategoryFormData } from '../../../../core/models/category.model';
+import { Category, CategoryFormData, CategoryTransactionType } from '../../../../core/models/category.model';
+import { CATEGORY_PALETTE, categoryColorIndex } from '../../../../shared/utils/category-color.utils';
 
-const PRESET_COLORS = [
-  '#6366f1', '#8b5cf6', '#ec4899', '#ef4444', '#f97316',
-  '#f59e0b', '#eab308', '#84cc16', '#22c55e', '#10b981',
-  '#14b8a6', '#06b6d4', '#0ea5e9', '#3b82f6', '#64748b', '#94a3b8'
-];
-
-const PRESET_ICONS = [
-  'attach_money', 'restaurant', 'home', 'directions_car', 'local_hospital',
-  'sports_esports', 'shopping_cart', 'school', 'pets', 'flight',
-  'work', 'fitness_center', 'directions_bus', 'movie', 'local_cafe', 'category'
+const PRESET_ICONS: { icone: string; rotulo: string }[] = [
+  { icone: 'sell', rotulo: 'Etiqueta' }, { icone: 'payments', rotulo: 'Dinheiro' },
+  { icone: 'work', rotulo: 'Trabalho' }, { icone: 'savings', rotulo: 'Cofrinho' },
+  { icone: 'home', rotulo: 'Casa' }, { icone: 'bolt', rotulo: 'Energia' },
+  { icone: 'water_drop', rotulo: 'Água' }, { icone: 'wifi', rotulo: 'Internet' },
+  { icone: 'shopping_cart', rotulo: 'Mercado' }, { icone: 'restaurant', rotulo: 'Restaurante' },
+  { icone: 'local_cafe', rotulo: 'Café' }, { icone: 'directions_car', rotulo: 'Carro' },
+  { icone: 'local_gas_station', rotulo: 'Combustível' }, { icone: 'directions_bus', rotulo: 'Transporte' },
+  { icone: 'local_hospital', rotulo: 'Saúde' }, { icone: 'medication', rotulo: 'Farmácia' },
+  { icone: 'school', rotulo: 'Educação' }, { icone: 'fitness_center', rotulo: 'Academia' },
+  { icone: 'pets', rotulo: 'Pets' }, { icone: 'child_care', rotulo: 'Filhos' },
+  { icone: 'checkroom', rotulo: 'Roupas' }, { icone: 'movie', rotulo: 'Lazer' },
+  { icone: 'flight', rotulo: 'Viagem' }, { icone: 'card_giftcard', rotulo: 'Presentes' }
 ];
 
 @Component({
@@ -32,8 +35,8 @@ const PRESET_ICONS = [
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule, ReactiveFormsModule, MatDialogModule,
-    MatFormFieldModule, MatInputModule, MatSelectModule,
+    ReactiveFormsModule, MatDialogModule,
+    MatFormFieldModule, MatInputModule,
     MatButtonModule, MatIconModule, MatProgressSpinnerModule
   ],
   templateUrl: './category-form.component.html',
@@ -45,19 +48,32 @@ export class CategoryFormComponent implements OnInit {
   private readonly notify = inject(NotificationService);
   private readonly fb = inject(FormBuilder);
 
-  readonly data: { category?: Category } = inject(MAT_DIALOG_DATA) ?? {};
+  readonly data: { category?: Category; defaultType?: CategoryTransactionType } = inject(MAT_DIALOG_DATA) ?? {};
   readonly loading = signal(false);
-  readonly colors = PRESET_COLORS;
+  readonly colors = CATEGORY_PALETTE;
   readonly icons = PRESET_ICONS;
 
   get isEdit(): boolean { return !!this.data.category; }
 
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(30)]],
-    transaction_type: ['expense', Validators.required],
-    color: [PRESET_COLORS[0], Validators.required],
-    icon: [PRESET_ICONS[0], Validators.required]
+    transaction_type: [(this.data.defaultType ?? 'expense') as CategoryTransactionType, Validators.required],
+    color: [CATEGORY_PALETTE[0].hex as string, Validators.required],
+    icon: [PRESET_ICONS[0].icone, Validators.required]
   });
+
+  readonly tipo = toSignal(this.form.controls.transaction_type.valueChanges, { initialValue: this.form.controls.transaction_type.value });
+  readonly corIdx = toSignal(this.form.controls.color.valueChanges, { initialValue: this.form.controls.color.value });
+  readonly icone = toSignal(this.form.controls.icon.valueChanges, { initialValue: this.form.controls.icon.value });
+
+  /** Índice da cor selecionada na paleta (cores antigas caem na mais próxima). */
+  corSelecionada(): number {
+    return categoryColorIndex(this.corIdx());
+  }
+
+  setTipo(tipo: CategoryTransactionType): void {
+    this.form.patchValue({ transaction_type: tipo });
+  }
 
   ngOnInit(): void {
     if (this.data.category) {
@@ -65,13 +81,13 @@ export class CategoryFormComponent implements OnInit {
         name: this.data.category.name,
         transaction_type: this.data.category.transaction_type,
         color: this.data.category.color,
-        icon: this.data.category.icon
+        icon: this.data.category.icon || 'sell'
       });
     }
   }
 
-  selectColor(color: string): void {
-    this.form.patchValue({ color });
+  selectColor(index: number): void {
+    this.form.patchValue({ color: CATEGORY_PALETTE[index].hex });
   }
 
   selectIcon(icon: string): void {
@@ -85,15 +101,15 @@ export class CategoryFormComponent implements OnInit {
       const formData = this.form.value as CategoryFormData;
       if (this.isEdit && this.data.category) {
         const updated = await this.categoryService.updateCategory(this.data.category.id, formData);
-        this.notify.success('Categoria atualizada com sucesso.');
+        this.notify.success('Categoria atualizada.');
         this.dialogRef.close(updated.id);
       } else {
         const created = await this.categoryService.createCategory(formData);
-        this.notify.success('Categoria criada com sucesso.');
+        this.notify.success('Categoria criada.');
         this.dialogRef.close(created.id);
       }
     } catch (err: any) {
-      this.notify.error(err?.message ?? 'Não foi possível salvar a categoria.');
+      this.notify.error(err?.message ?? 'Não foi possível salvar a categoria. Tente de novo.');
     } finally {
       this.loading.set(false);
     }

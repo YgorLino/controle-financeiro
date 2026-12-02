@@ -1,21 +1,12 @@
-<div class="month-selector">
-      <button mat-icon-button (click)="prev()" matTooltip="Mês anterior">
-        <mat-icon>chevron_left</mat-icon>
-      </button>
-
-      <div class="month-label">
-        <span class="month-name">{{ monthLabel() }}</span>
-        <button
-          *ngIf="!isCurrentMonth()"
-          mat-icon-button
-          class="today-btn"
-          (click)="goToToday()"
-          matTooltip="Ir para o mês atual">
-          <mat-icon>today</mat-icon>
-        </button>
-      </div>
-
-      <button mat-icon-button (click)="next()" matTooltip="Próximo mês">
-        <mat-icon>chevron_right</mat-icon>
-      </button>
-    </div>
+<div class="pilula" role="group" aria-label="Mês">
+  <button type="button" class="seta" (click)="prev()" aria-label="Mês anterior" matTooltip="Mês anterior">
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <span class="mes" aria-live="polite">{{ monthLabel() }}</span>
+  <button type="button" class="seta" (click)="next()" aria-label="Próximo mês" matTooltip="Próximo mês">
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>
+@if (!isCurrentMonth()) {
+  <button type="button" class="hoje" (click)="goToToday()">Hoje</button>
+}

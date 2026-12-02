@@ -1,58 +1,79 @@
-<div class="auth-card fade-up">
-      <div class="auth-header">
-        <h2>Criar conta</h2>
-        <p>Comece a organizar suas finanças hoje</p>
-        <div class="trial-badge" style="margin-top: 16px; background-color: #ecfdf5; color: #059669; padding: 12px; border-radius: 8px; font-size: 0.875rem; text-align: left; display: flex; flex-direction: column; gap: 4px; border: 1px solid #10b981;">
-          <strong><span class="material-icons-outlined" style="font-size: 16px; vertical-align: middle;">card_giftcard</span> 3 dias grátis</strong>
-          <span>Sem cartão. Acesso completo. Nenhuma cobrança automática.</span>
-        </div>
-      </div>
+@if (!enviadoPara()) {
+  <header class="auth-cabecalho">
+    <h1 class="auth-titulo">Crie sua conta grátis</h1>
+    <p class="auth-sub">3 dias de acesso completo. Sem cartão.</p>
+  </header>
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
-        <mat-form-field appearance="outline">
-          <mat-label>Nome completo</mat-label>
-          <input matInput formControlName="name" placeholder="Seu nome" autocomplete="name">
-          <mat-icon matSuffix>person</mat-icon>
-          <mat-error *ngIf="form.get('name')?.hasError('required')">Informe seu nome.</mat-error>
-          <mat-error *ngIf="form.get('name')?.hasError('minlength')">Mínimo 2 caracteres.</mat-error>
-        </mat-form-field>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+    <label class="campo-rotulo" for="cad-nome">Nome</label>
+    <mat-form-field appearance="outline">
+      <input #nameInput id="cad-nome" matInput formControlName="name" placeholder="Como quer ser chamado" autocomplete="name" required>
+      @if (form.get('name')?.hasError('required')) { <mat-error>Digite seu nome.</mat-error> }
+      @if (form.get('name')?.hasError('minlength')) { <mat-error>Use pelo menos 2 letras.</mat-error> }
+    </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>E-mail</mat-label>
-          <input matInput type="email" formControlName="email"
-                 placeholder="seu@email.com" autocomplete="email">
-          <mat-icon matSuffix>mail</mat-icon>
-          <mat-error *ngIf="form.get('email')?.hasError('required')">Informe seu e-mail.</mat-error>
-          <mat-error *ngIf="form.get('email')?.hasError('email')">E-mail inválido.</mat-error>
-        </mat-form-field>
+    <label class="campo-rotulo" for="cad-email">E-mail</label>
+    <mat-form-field appearance="outline">
+      <input id="cad-email" matInput type="email" formControlName="email" placeholder="voce@email.com"
+             autocomplete="email" inputmode="email" required>
+      @if (form.get('email')?.hasError('required')) { <mat-error>Digite seu e-mail.</mat-error> }
+      @if (form.get('email')?.hasError('email')) { <mat-error>Confira o e-mail: falta o &#64; ou o domínio.</mat-error> }
+    </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Senha</mat-label>
-          <input matInput [type]="showPwd() ? 'text' : 'password'"
-                 formControlName="password" autocomplete="new-password">
-          <button mat-icon-button matSuffix type="button" (click)="showPwd.set(!showPwd())">
-            <mat-icon>{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
-          </button>
-          <mat-error *ngIf="form.get('password')?.hasError('required')">Informe uma senha.</mat-error>
-          <mat-error *ngIf="form.get('password')?.hasError('minlength')">Mínimo 6 caracteres.</mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Confirmar senha</mat-label>
-          <input matInput [type]="showPwd() ? 'text' : 'password'"
-                 formControlName="confirmPassword" autocomplete="new-password">
-          <mat-error *ngIf="form.get('confirmPassword')?.hasError('required')">Confirme sua senha.</mat-error>
-          <mat-error *ngIf="form.hasError('passwordMismatch')">As senhas não coincidem.</mat-error>
-        </mat-form-field>
-
-        <button mat-flat-button color="primary" type="submit"
-                class="submit-btn" [disabled]="loading()">
-          <mat-spinner *ngIf="loading()" diameter="20"></mat-spinner>
-          <span *ngIf="!loading()">Criar conta</span>
-        </button>
-      </form>
-
-      <p class="auth-footer">
-        Já tem conta? <a routerLink="/auth/login">Entrar</a>
-      </p>
+    <label class="campo-rotulo" for="cad-senha">Senha</label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <input id="cad-senha" matInput [type]="showPwd() ? 'text' : 'password'" formControlName="password"
+             autocomplete="new-password" aria-describedby="cad-senha-regra" required>
+      <button mat-icon-button matSuffix type="button" (click)="showPwd.set(!showPwd())"
+              [attr.aria-label]="showPwd() ? 'Ocultar senha' : 'Mostrar senha'" [attr.aria-pressed]="showPwd()">
+        <mat-icon>{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      @if (form.get('password')?.hasError('required')) { <mat-error>Crie uma senha.</mat-error> }
+      @if (form.get('password')?.hasError('minlength')) { <mat-error>Use pelo menos 6 caracteres.</mat-error> }
+    </mat-form-field>
+    <div class="forca" [class]="'forca n' + forca()" id="cad-senha-regra">
+      <span class="barras" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span>
+        @if (forca() > 0) { {{ rotuloForca() }} · }
+        Mínimo de 6 caracteres; misture letras e números.
+      </span>
     </div>
+
+    <label class="campo-rotulo" for="cad-confirma">Confirmar senha</label>
+    <mat-form-field appearance="outline">
+      <input id="cad-confirma" matInput [type]="showPwd() ? 'text' : 'password'" formControlName="confirmPassword"
+             autocomplete="new-password" required>
+      @if (form.get('confirmPassword')?.hasError('required')) { <mat-error>Repita a senha.</mat-error> }
+    </mat-form-field>
+    @if (confirmacaoInvalida()) {
+      <p class="campo-ajuda erro-texto" role="alert">As senhas não são iguais. Digite a mesma senha nos dois campos.</p>
+    }
+
+    @if (erro()) {
+      <div class="alerta-erro" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon><span>{{ erro() }}</span>
+      </div>
+    }
+
+    <button mat-flat-button color="primary" type="submit" class="auth-enviar" [disabled]="loading()" [attr.aria-busy]="loading()">
+      @if (loading()) { <mat-spinner diameter="20" aria-label="Criando conta" /> } @else { Criar conta grátis }
+    </button>
+  </form>
+
+  <p class="auth-rodape">Já tem conta? <a routerLink="/auth/login">Entrar</a></p>
+} @else {
+  <section class="auth-sucesso" aria-live="polite">
+    <span class="icone-sucesso"><mat-icon aria-hidden="true">mark_email_unread</mat-icon></span>
+    <h1 class="auth-titulo">Confira seu e-mail</h1>
+    <p class="auth-sub">
+      Enviamos um link de confirmação para <span class="auth-email">{{ enviadoPara() }}</span>.
+      Abra o e-mail e toque no link para ativar sua conta. Se não aparecer, confira o spam.
+    </p>
+    <div class="acoes">
+      <button mat-stroked-button type="button" (click)="reenviar()" [disabled]="loading() || cooldown.restante() > 0">
+        @if (cooldown.restante() > 0) { Reenviar em {{ cooldown.restante() }}s } @else { Reenviar e-mail }
+      </button>
+      <a mat-button routerLink="/auth/login"><mat-icon>arrow_back</mat-icon>Voltar ao login</a>
+    </div>
+  </section>
+}

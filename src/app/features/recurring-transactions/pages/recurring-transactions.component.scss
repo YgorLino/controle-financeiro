@@ -1,113 +1,130 @@
-.page-header {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      margin-bottom: 24px; flex-wrap: wrap; gap: 16px;
-    }
-    .page-title { font-size: 1.5rem; font-weight: 700; color: var(--cm-text); margin: 0; }
-    .page-subtitle { color: var(--cm-text-muted); font-size: .875rem; margin: 4px 0 0; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .generate-btn { display: flex; align-items: center; gap: 6px; }
+:host { display: block; }
 
-    .recurring-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 16px;
-    }
+.page-header { flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; }
+.resumo strong { color: var(--grafite); font-weight: 700; }
 
-    .recurring-card {
-      background: var(--cm-surface);
-      border: 1px solid var(--cm-border);
-      border-radius: var(--cm-radius);
-      padding: 20px;
-      box-shadow: var(--cm-shadow);
-      transition: box-shadow var(--cm-transition);
-      &:hover { box-shadow: var(--cm-shadow-md); }
-      &.inactive { opacity: .6; }
-    }
+.acoes-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
 
-    .card-header {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
+.grupo { margin-bottom: var(--space-8); }
 
-    .card-icon {
-      width: 44px; height: 44px;
-      border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-      mat-icon { font-size: 22px; width: 22px; height: 22px; }
-    }
+.esqueleto { height: 76px; margin-bottom: var(--space-2); border-radius: var(--radius-md); }
 
-    .card-info { flex: 1; min-width: 0; }
-    .card-title { font-weight: 600; font-size: .9375rem; color: var(--cm-text); display: block; margin-bottom: 6px; }
-    .card-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .card-amount { font-weight: 700; font-size: 1.125rem; white-space: nowrap; }
-    .income-amount { color: var(--cm-income); }
-    .expense-amount { color: var(--cm-expense); }
+.grupo-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--aco);
 
-    .card-details {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 20px;
-      margin-bottom: 12px;
-    }
+  .contagem {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    background: var(--superficie-2);
+    text-align: center;
+    color: var(--grafite);
+  }
+}
 
-    .detail-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: .8125rem;
-      color: var(--cm-text-muted) !important;
-      
-      span { color: var(--cm-text-muted) !important; }
-      mat-icon { font-size: 14px; width: 14px; height: 14px; color: inherit !important; }
-    }
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
 
-    .cat-dot {
-      width: 10px; height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
+.item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto 40px;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
 
-    .card-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+  & + .item { border-top: 1px solid var(--borda); }
 
-    .action-btns { display: flex; gap: 4px; }
+  &.pausada {
+    .descricao, .valor, .icone { opacity: .55; }
+  }
+}
 
-    /* Form panel (slide-in overlay) */
-    .form-overlay {
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,.3);
-      backdrop-filter: blur(2px);
-      z-index: 999;
-    }
+.icone {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  .mat-icon { font-size: 20px; width: 20px; height: 20px; }
+}
 
-    .form-panel {
-      position: fixed;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 1000;
-      width: min(580px, 95vw);
-      max-height: 90vh;
-      overflow-y: auto;
-      animation: fade-up 200ms ease-out;
-    }
+.info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.descricao {
+  font-weight: 600;
+  color: var(--grafite);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta { font-size: 13px; color: var(--aco); strong { color: var(--alerta); font-weight: 600; } }
 
-    .recurring-form {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-bottom: 16px;
-    }
+.progresso {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: 6px;
 
-    .form-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 8px;
-    }
+  .barra {
+    flex: 0 0 120px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--superficie-2);
+    overflow: hidden;
+    span { display: block; height: 100%; background: var(--verde); border-radius: inherit; }
+  }
+  .progresso-texto { font-size: 13px; color: var(--aco); }
+}
 
-    .form-actions button { display: flex; align-items: center; gap: 6px; }
+.valor { font-weight: 700; font-size: 16px; text-align: right; }
+
+.chave-rotulo { font-size: 13px; color: var(--aco); min-width: 52px; display: inline-block; }
+
+@media (max-width: 767px) {
+  .acoes-topo { width: 100%; }
+  .acoes-topo app-month-selector { flex: 1 1 100%; }
+  .acoes-topo .mat-mdc-button-base { flex: 1 1 100%; }
+
+  .item {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    grid-template-areas:
+      'icone info  menu'
+      'icone valor chave';
+    row-gap: var(--space-2);
+    padding-right: var(--space-1);
+
+    .icone { grid-area: icone; align-self: start; }
+    .info { grid-area: info; }
+    .valor { grid-area: valor; text-align: left; }
+    .chave { grid-area: chave; grid-column: 2 / 4; justify-self: end; margin-right: var(--space-2); }
+    .mais-acoes { grid-area: menu; }
+  }
+  .progresso .barra { flex-basis: 80px; }
+}

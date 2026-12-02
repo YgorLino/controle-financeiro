@@ -1,64 +1,58 @@
 <div class="cm-page">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Categorias</h1>
-          <p class="page-subtitle">Organize suas movimentações por categoria</p>
-        </div>
-        <div class="header-actions">
-          <!-- Filtro de tipo -->
-          <mat-form-field appearance="outline" style="width:180px">
-            <mat-label>Tipo</mat-label>
-            <mat-select [formControl]="typeFilter">
-              <mat-option value="">Todas</mat-option>
-              <mat-option value="income">Entrada</mat-option>
-              <mat-option value="expense">Saída</mat-option>
-              <mat-option value="both">Ambos</mat-option>
-            </mat-select>
-          </mat-form-field>
-
-          <button mat-flat-button color="primary" (click)="openForm()"
-                  id="btn-nova-categoria">
-            <mat-icon>add</mat-icon>
-            Nova categoria
-          </button>
-        </div>
-      </div>
-
-      <app-skeleton-loader *ngIf="loading()" [count]="6" height="80px"></app-skeleton-loader>
-
-      <div class="categories-grid fade-up" *ngIf="!loading() && filteredCategories().length > 0">
-        <div *ngFor="let cat of filteredCategories()" class="category-card">
-          <div class="cat-color-bar" [style.background]="cat.color"></div>
-          <div class="cat-content">
-            <div class="cat-header">
-              <div class="cat-avatar" [style.background]="cat.color + '22'" [style.color]="cat.color">
-                <mat-icon style="font-size: 24px; width: 24px; height: 24px;">{{ cat.icon || 'category' }}</mat-icon>
-              </div>
-              <div class="cat-info">
-                <span class="cat-name">{{ cat.name }}</span>
-                <span class="chip" [ngClass]="'chip-' + (cat.transaction_type === 'income' ? 'income' : cat.transaction_type === 'expense' ? 'expense' : '')">
-                  {{ typeLabel(cat.transaction_type) }}
-                </span>
-              </div>
-            </div>
-            <div class="cat-actions">
-              <button mat-icon-button (click)="openForm(cat)" matTooltip="Editar">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button mat-icon-button color="warn" (click)="confirmDelete(cat)" matTooltip="Excluir">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <app-empty-state
-        *ngIf="!loading() && filteredCategories().length === 0"
-        icon="category"
-        title="Nenhuma categoria encontrada"
-        message="Crie categorias para organizar suas movimentações financeiras."
-        actionLabel="Nova categoria"
-        (action)="openForm()">
-      </app-empty-state>
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Categorias</h1>
+      <p class="page-subtitle">Cada gasto no seu prego. Totais de {{ mesRotulo() }}.</p>
     </div>
+    <button mat-flat-button color="primary" type="button" (click)="openForm()" id="btn-nova-categoria">
+      <mat-icon>add</mat-icon> Nova categoria
+    </button>
+  </header>
+
+  <div class="segmentado filtro" role="radiogroup" aria-label="Filtrar por tipo">
+    <button type="button" role="radio" [attr.aria-checked]="filtro() === 'todas'" (click)="filtro.set('todas')">Todas</button>
+    <button type="button" role="radio" [attr.aria-checked]="filtro() === 'expense'" (click)="filtro.set('expense')">Saídas</button>
+    <button type="button" role="radio" [attr.aria-checked]="filtro() === 'income'" (click)="filtro.set('income')">Entradas</button>
+  </div>
+
+  @if (loading()) {
+    <div class="grade" aria-busy="true" aria-label="Carregando categorias">
+      @for (i of [1,2,3,4,5,6]; track i) { <div class="cartao skeleton esqueleto"></div> }
+    </div>
+  } @else if (itens().length === 0) {
+    <app-empty-state
+      title="Nenhum prego solto por aqui."
+      message="Crie categorias para saber para onde vai cada real."
+      actionLabel="Nova categoria"
+      (action)="openForm()" />
+  } @else {
+    <ul class="grade fade-up" role="list">
+      @for (item of itens(); track item.cat.id) {
+        <li class="cartao">
+          <div class="topo">
+            <span class="icone" [style.background]="categoryTint(item.cat.color)" [style.color]="categoryColor(item.cat.color)" aria-hidden="true">
+              <mat-icon>{{ item.cat.icon || 'sell' }}</mat-icon>
+            </span>
+            <div class="nome">
+              <h2>{{ item.cat.name }}</h2>
+              <span class="tipo">{{ typeLabel(item.cat.transaction_type) }}</span>
+            </div>
+            <button mat-icon-button class="mais-acoes" type="button" [matMenuTriggerFor]="menu"
+                    [attr.aria-label]="'Ações da categoria ' + item.cat.name">
+              <mat-icon>more_horiz</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu" xPosition="before">
+              <button mat-menu-item type="button" (click)="openForm(item.cat)"><mat-icon>edit</mat-icon>Editar</button>
+              <button mat-menu-item type="button" class="perigo" (click)="confirmDelete(item.cat)"><mat-icon>delete</mat-icon>Excluir</button>
+            </mat-menu>
+          </div>
+          <a class="rodape" [routerLink]="['/transactions']" [queryParams]="{ cat: item.cat.id, mes: mesParams().mes }"
+             [attr.aria-label]="'Ver lançamentos de ' + item.cat.name + ' em ' + mesRotulo()">
+            <app-money class="total" [value]="item.total" type="neutro" />
+            <span class="qtd">{{ item.qtd === 0 ? 'Nada em ' + mesRotulo() : item.qtd + (item.qtd === 1 ? ' lançamento' : ' lançamentos') }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</div>

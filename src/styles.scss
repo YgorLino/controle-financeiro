@@ -3,7 +3,8 @@
 
 @use '@angular/material' as mat;
 @use './styles/tokens';
-@use './styles/variables'; // ponte temporária --cm-* → tokens (sai na fase 6)
+@use './styles/auth';
+@use './styles/dialogs';
 
 // ── Tema do Angular Material ─────────────────────────────────────────────
 // Paleta M2 próxima do verde da marca. As cores reais (claro/escuro) são
@@ -52,10 +53,11 @@ $mp-tema: mat.m2-define-light-theme((
 
 @include mat.core();
 @include mat.all-component-themes($mp-tema);
-@include mat.typography-hierarchy($mp-tipografia);
 
 // Tokens do Material ligados aos tokens da marca (reagem ao tema escuro).
-html {
+// Aplicados no <html> e repetidos nas variantes de cor (.mat-primary/.mat-accent),
+// que o tema do Material redefine com seletores mais específicos.
+@mixin mp-material-tokens {
   --mat-app-background-color: var(--papel);
   --mat-app-text-color: var(--grafite);
 
@@ -166,7 +168,7 @@ html {
   --mat-sidenav-container-background-color: var(--ferro);
   --mat-sidenav-container-text-color: var(--ferro-texto);
   --mat-sidenav-container-divider-color: transparent;
-  --mat-sidenav-scrim-color: rgba(15, 13, 11, .5);
+  --mat-sidenav-scrim-color: color-mix(in srgb, var(--ferro) 50%, transparent);
   --mat-toolbar-container-background-color: var(--superficie);
   --mat-toolbar-container-text-color: var(--grafite);
   --mdc-plain-tooltip-container-color: var(--grafite);
@@ -254,6 +256,27 @@ html {
   --mdc-list-list-item-hover-leading-icon-color: var(--ferro-titulo);
 }
 
+html { @include mp-material-tokens; }
+
+html .mat-mdc-button-base.mat-primary, html .mat-mdc-button-base.mat-accent,
+html .mat-mdc-checkbox.mat-primary, html .mat-mdc-checkbox.mat-accent,
+html .mat-mdc-radio-button.mat-primary, html .mat-mdc-radio-button.mat-accent,
+html .mat-mdc-slide-toggle.mat-primary, html .mat-mdc-slide-toggle.mat-accent,
+html .mat-mdc-form-field.mat-primary, html .mat-mdc-form-field.mat-accent,
+html .mat-mdc-progress-bar.mat-mdc-progress-bar, html .mat-mdc-progress-spinner.mat-primary,
+html .mat-mdc-tab-group.mat-mdc-tab-group, html .mat-mdc-tab-nav-bar.mat-mdc-tab-nav-bar,
+html .mat-datepicker-content.mat-datepicker-content, html .mat-datepicker-toggle-active.mat-accent,
+html .mat-mdc-list-option.mat-mdc-list-option, html .mat-icon.mat-primary,
+html .mat-mdc-standard-chip.mat-mdc-chip-selected.mat-primary,
+html .mat-mdc-standard-chip.mat-mdc-chip-highlighted.mat-primary,
+html .mat-mdc-standard-chip.mat-mdc-chip-selected.mat-accent,
+html .mat-mdc-standard-chip.mat-mdc-chip-highlighted.mat-accent,
+html .mat-toolbar.mat-primary {
+  @include mp-material-tokens;
+}
+
+
+
 // ── Reset e base ─────────────────────────────────────────────────────────
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -276,22 +299,19 @@ body, .mat-typography {
 
 // Títulos: Bricolage nos grandes, Plus Jakarta nos pequenos. Nada de Roboto/Arial.
 h1, h2, h3, h4, h5, h6,
-.mat-typography h1, .mat-typography h2, .mat-typography h3,
-.mat-typography h4, .mat-typography h5, .mat-typography h6,
 .mat-mdc-dialog-title, .mat-mdc-card-title {
   font-family: var(--font-display);
   color: var(--grafite);
   letter-spacing: -0.02em;
   margin: 0;
 }
-h1, .mat-typography h1 { font-size: 32px; line-height: 1.1; font-weight: 700; }
-h2, .mat-typography h2 { font-size: 22px; line-height: 1.2; font-weight: 700; }
-h3, .mat-typography h3, h4, .mat-typography h4,
-h5, .mat-typography h5, h6, .mat-typography h6 {
+h1 { font-size: 32px; line-height: 1.1; font-weight: 700; }
+h2 { font-size: 22px; line-height: 1.2; font-weight: 700; }
+h3, h4, h5, h6 {
   font-family: var(--font-sans);
   font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: 0;
 }
-p, .mat-typography p { margin: 0; }
+p { margin: 0; }
 
 button, input, select, textarea { font-family: inherit; }
 

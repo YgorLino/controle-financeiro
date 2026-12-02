@@ -1,109 +1,101 @@
-<div class="subscription-container fade-up">
-  <div class="subscription-header">
-    <app-logo [size]="40" class="logo-icon" />
-    
-    <h1 *ngIf="accessService.isTrial()">Seu teste grátis está ativo</h1>
-    <p *ngIf="accessService.isTrial()">Você pode utilizar todos os recursos. Assine agora e continue sem interrupções após o fim do teste.</p>
-    
-    <h1 *ngIf="accessService.isPaid()">Sua assinatura está ativa</h1>
-    <p *ngIf="accessService.isPaid()">Você pode renovar agora e o novo período será acrescentado ao vencimento atual.</p>
+<app-auth-shell [beneficios]="beneficios" [largo]="true">
+  @if (pixData(); as pix) {
+    <!-- PIX gerado -->
+    <section class="pix" aria-labelledby="pix-titulo">
+      @if (!confirmado()) {
+        <header class="auth-cabecalho">
+          <h1 class="auth-titulo" id="pix-titulo">Pague com PIX</h1>
+          <p class="auth-sub">
+            {{ planoEscolhido() === 'annual' ? 'Plano anual · R$ 80,00' : 'Plano mensal · R$ 9,90' }}.
+            Abra o app do seu banco e escaneie o código.
+          </p>
+        </header>
 
-    <h1 *ngIf="accessService.isExpired()">Seu acesso terminou</h1>
-    <p *ngIf="accessService.isExpired()">Seus dados continuam salvos. Escolha um plano para retomar o acesso e continuar organizando suas finanças.</p>
-  </div>
+        <div class="pix-cartao">
+          <img [src]="'data:image/png;base64,' + pix.qr_code_base64" alt="QR Code do PIX" class="qr" width="220" height="220">
 
-  <div *ngIf="loading()" class="loading-state">
-    <mat-spinner diameter="40"></mat-spinner>
-    <p>Gerando seu PIX...</p>
-  </div>
-
-  <ng-container *ngIf="!loading() && !pixData()">
-    <div class="plans-grid">
-      <!-- Plano Mensal -->
-      <mat-card class="plan-card">
-        <mat-card-header>
-          <mat-card-title>Plano Mensal</mat-card-title>
-          <mat-card-subtitle>Acesso por 30 dias</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="price">
-            <span class="currency">R$</span>
-            <span class="amount">9,90</span>
-            <span class="period">/mês</span>
-          </div>
-          <ul class="features">
-            <li><mat-icon>check_circle</mat-icon> Controle de gastos ilimitado</li>
-            <li><mat-icon>check_circle</mat-icon> Gestão de recorrências</li>
-            <li><mat-icon>check_circle</mat-icon> Dashboards detalhados</li>
-          </ul>
-        </mat-card-content>
-        <mat-card-actions>
-          <button mat-flat-button color="primary" class="full-width" (click)="selectPlan('monthly')">
-            Pagar via PIX
-          </button>
-        </mat-card-actions>
-      </mat-card>
-
-      <!-- Plano Anual -->
-      <mat-card class="plan-card featured">
-        <div class="badge">Mais popular (33% OFF)</div>
-        <mat-card-header>
-          <mat-card-title>Plano Anual</mat-card-title>
-          <mat-card-subtitle>Acesso por 1 ano inteiro</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="price">
-            <span class="currency">R$</span>
-            <span class="amount">80,00</span>
-            <span class="period">/ano</span>
-          </div>
-          <ul class="features">
-            <li><mat-icon>check_circle</mat-icon> Tudo do plano mensal</li>
-            <li><mat-icon>check_circle</mat-icon> Preço travado por 1 ano</li>
-            <li><mat-icon>check_circle</mat-icon> Economia de R$ 38,80 no ano</li>
-          </ul>
-        </mat-card-content>
-        <mat-card-actions>
-          <button mat-flat-button color="primary" class="full-width" (click)="selectPlan('annual')">
-            Pagar via PIX
-          </button>
-        </mat-card-actions>
-      </mat-card>
-    </div>
-    
-    <div class="logout-action">
-      <button mat-button (click)="logout()">Sair da conta</button>
-    </div>
-  </ng-container>
-
-  <!-- Tela do PIX gerado -->
-  <ng-container *ngIf="pixData() as pix">
-    <mat-card class="pix-card">
-      <mat-card-header>
-        <mat-card-title>Escaneie o QR Code</mat-card-title>
-        <mat-card-subtitle>Abra o app do seu banco e pague via PIX</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content class="pix-content">
-        <img [src]="'data:image/png;base64,' + pix.qr_code_base64" alt="QR Code PIX" class="qr-code">
-        
-        <p class="waiting-text">
-          <mat-spinner diameter="20"></mat-spinner>
-          Aguardando confirmação do pagamento...
-        </p>
-
-        <div class="copy-paste">
-          <p>Ou copie o código abaixo:</p>
-          <div class="code-box">
-            <input readonly [value]="pix.qr_code">
-            <button mat-icon-button (click)="copyPix()" aria-label="Copiar código">
-              <mat-icon>content_copy</mat-icon>
-            </button>
+          <div class="pix-lado">
+            <p class="aguardando" role="status">
+              <mat-spinner diameter="18" aria-hidden="true" />
+              Aguardando o pagamento…
+            </p>
+            <label class="campo-rotulo" for="pix-codigo">PIX copia e cola</label>
+            <div class="copia-cola">
+              <input id="pix-codigo" readonly [value]="pix.qr_code" (focus)="$any($event.target).select()">
+              <button mat-flat-button color="primary" type="button" (click)="copyPix()">
+                <mat-icon>{{ copiado() ? 'check' : 'content_copy' }}</mat-icon>{{ copiado() ? 'Copiado' : 'Copiar' }}
+              </button>
+            </div>
+            <p class="t-legenda">A liberação acontece assim que o banco confirma, normalmente em segundos.</p>
           </div>
         </div>
-      </mat-card-content>
-      <mat-card-actions class="pix-actions">
-        <button mat-button (click)="cancelPayment()">Voltar aos planos</button>
-      </mat-card-actions>
-    </mat-card>
-  </ng-container>
-</div>
+
+        <button mat-button type="button" (click)="cancelPayment()" class="voltar">
+          <mat-icon>arrow_back</mat-icon>Voltar aos planos
+        </button>
+      } @else {
+        <div class="auth-sucesso" aria-live="polite">
+          <span class="icone-sucesso"><mat-icon aria-hidden="true">check_circle</mat-icon></span>
+          <h1 class="auth-titulo">Pagamento confirmado ✓</h1>
+          <p class="auth-sub">Tudo pregado no lugar. Levando você para o painel…</p>
+        </div>
+      }
+    </section>
+  } @else {
+    <header class="auth-cabecalho">
+      <h1 class="auth-titulo">Escolha seu plano para continuar</h1>
+      @if (aviso(); as a) {
+        <p class="aviso" [class]="'aviso aviso-' + a.tipo" role="status">
+          <mat-icon aria-hidden="true">{{ a.tipo === 'perigo' ? 'error' : a.tipo === 'alerta' ? 'schedule' : 'info' }}</mat-icon>
+          {{ a.texto }}
+        </p>
+      }
+    </header>
+
+    @if (loading()) {
+      <div class="gerando" role="status">
+        <mat-spinner diameter="32" aria-hidden="true" />
+        <p>Gerando seu PIX…</p>
+      </div>
+    } @else {
+      <div class="planos">
+        <article class="plano">
+          <h2 class="plano-nome">Mensal</h2>
+          <p class="plano-preco"><span class="valor">R$ 9,90</span><span class="periodo">/mês</span></p>
+          <p class="t-legenda">Acesso por 30 dias.</p>
+          <button mat-stroked-button type="button" class="plano-acao" (click)="selectPlan('monthly')">
+            Assinar mensal
+          </button>
+        </article>
+
+        <article class="plano destaque">
+          <span class="selo">Mais escolhido</span>
+          <h2 class="plano-nome">Anual</h2>
+          <p class="plano-preco"><span class="valor">R$ 80</span><span class="periodo">/ano</span></p>
+          <p class="t-legenda">Equivale a R$ 6,67/mês · economize R$ 38,80.</p>
+          <button mat-flat-button color="primary" type="button" class="plano-acao" (click)="selectPlan('annual')">
+            Assinar anual
+          </button>
+        </article>
+      </div>
+
+      <section class="incluso" aria-labelledby="incluso-titulo">
+        <h2 class="t-rotulo" id="incluso-titulo">Os dois planos incluem</h2>
+        <ul>
+          @for (item of incluso; track item) {
+            <li><mat-icon aria-hidden="true">check</mat-icon>{{ item }}</li>
+          }
+        </ul>
+      </section>
+
+      <p class="pix-nota"><app-pix-icon />Pagamento via PIX — liberação imediata. Sem cobrança automática.</p>
+    }
+
+    <div class="rodape-acoes">
+      @if (accessService.hasValidAccess()) {
+        <a mat-button routerLink="/dashboard"><mat-icon>arrow_back</mat-icon>Voltar ao painel</a>
+      }
+      <button mat-button type="button" class="sair" (click)="logout()">Sair da conta</button>
+    </div>
+  }
+</app-auth-shell>
