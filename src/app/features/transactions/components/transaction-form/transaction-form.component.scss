@@ -64,6 +64,8 @@
 
 .obs { margin-top: var(--space-4); }
 
+.ponto-conta { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+
 @media (max-width: 599px) {
   .valor .valor-input { font-size: 30px; }
 }

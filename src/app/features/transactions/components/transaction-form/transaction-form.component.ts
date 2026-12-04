@@ -23,6 +23,7 @@ import { categoryColor } from '../../../../shared/utils/category-color.utils';
 import { formatBRL } from '../../../../shared/components/money/money.component';
 import { TransactionService } from '../../../../core/services/transaction.service';
 import { CategoryService } from '../../../../core/services/category.service';
+import { AccountService } from '../../../../core/services/account.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { Transaction, TransactionStatus, TransactionType } from '../../../../core/models/transaction.model';
 import { Category } from '../../../../core/models/category.model';
@@ -59,6 +60,8 @@ export class TransactionFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly dialog = inject(MatDialog);
   private readonly recurringService = inject(RecurringTransactionService);
+  private readonly accountService = inject(AccountService);
+  readonly contas = this.accountService.accounts;
 
   readonly categoryColor = categoryColor;
   readonly formatBRL = formatBRL;
@@ -81,7 +84,8 @@ export class TransactionFormComponent implements OnInit {
     transaction_type: [this.data.defaultType ?? 'expense', Validators.required],
     description: ['', [Validators.required, Validators.minLength(1)]],
     amount: [null as number | null, [Validators.required, Validators.min(0.01)]],
-    category_id: [null as string | null, Validators.required],
+    category_id: [null as string | null],
+    account_id: [null as string | null],
     reference_month_date: [null as Date | null, Validators.required],
     due_date_obj: [null as Date | null],
     status: ['pending' as TransactionStatus, Validators.required],
@@ -121,7 +125,8 @@ export class TransactionFormComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await Promise.all([
-      this.categoryService.loadCategories()
+      this.categoryService.loadCategories(),
+      this.accountService.loadAccounts().catch(() => undefined)
     ]);
     this.updateAvailableCategories();
 
@@ -132,6 +137,7 @@ export class TransactionFormComponent implements OnInit {
         description: t.description,
         amount: t.amount,
         category_id: t.category_id,
+        account_id: t.account_id,
         reference_month_date: t.reference_month ? new Date(t.reference_month + 'T12:00:00') : null,
         due_date_obj: t.due_date ? new Date(t.due_date + 'T12:00:00') : null,
         status: t.status,
@@ -222,7 +228,8 @@ export class TransactionFormComponent implements OnInit {
         description: v.description as string,
         transaction_type: v.transaction_type as 'income' | 'expense',
         amount: Number(v.amount),
-        category_id: v.category_id as string,
+        category_id: (v.category_id as string | null) || null,
+        account_id: (v.account_id as string | null) || null,
         reference_month: referenceMonth,
         due_date: dueDate,
         status: v.status as TransactionStatus,

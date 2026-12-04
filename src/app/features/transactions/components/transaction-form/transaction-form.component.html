@@ -47,13 +47,14 @@
 
       <!-- Categoria -->
       <div class="rotulo-linha">
-        <label class="campo-rotulo" for="lanc-cat">Categoria</label>
+        <label class="campo-rotulo" for="lanc-cat">Categoria <span class="opcional">(opcional)</span></label>
         <button type="button" mat-button class="nova-cat" (click)="openCategoryForm()">
           <mat-icon>add</mat-icon> Nova
         </button>
       </div>
       <mat-form-field appearance="outline" class="dlg-campo">
-        <mat-select id="lanc-cat" formControlName="category_id" placeholder="Escolha uma categoria">
+        <mat-select id="lanc-cat" formControlName="category_id" placeholder="Sem categoria">
+          <mat-option [value]="null">Sem categoria</mat-option>
           @if (form.controls.category_id.value; as catId) {
             <mat-select-trigger>
               @for (cat of availableCategories(); track cat.id) {
@@ -75,8 +76,22 @@
             </mat-option>
           }
         </mat-select>
-        <mat-error>Escolha uma categoria.</mat-error>
       </mat-form-field>
+
+      <!-- Conta (só se houver contas cadastradas) -->
+      @if (contas().length > 0) {
+        <label class="campo-rotulo" for="lanc-conta">Conta <span class="opcional">(opcional)</span></label>
+        <mat-form-field appearance="outline" class="dlg-campo">
+          <mat-select id="lanc-conta" formControlName="account_id" placeholder="Sem conta">
+            <mat-option [value]="null">Sem conta</mat-option>
+            @for (c of contas(); track c.id) {
+              <mat-option [value]="c.id">
+                <span class="cat-opcao"><i class="ponto-conta" [style.background]="categoryColor(c.color)"></i>{{ c.name }}</span>
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
 
       <!-- Mês e vencimento -->
       <div class="dlg-linha">

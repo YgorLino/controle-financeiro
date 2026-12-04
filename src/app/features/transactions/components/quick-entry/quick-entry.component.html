@@ -1,0 +1,117 @@
+<div class="dlg">
+  <header class="dlg-cabecalho">
+    <div>
+      <h2 mat-dialog-title id="rapido-titulo">Lançamento rápido</h2>
+      @if (ultimoSalvo()) {
+        <p class="dlg-sub salvo" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon>{{ ultimoSalvo() }}</p>
+      }
+    </div>
+    <button mat-icon-button type="button" (click)="fechar()" aria-label="Fechar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <mat-dialog-content class="dlg-corpo">
+    <form id="rapido-form" (submit)="$event.preventDefault(); lancar(false)" novalidate>
+
+      <!-- 1. Entrou ou saiu? -->
+      <div class="tipo" role="radiogroup" aria-label="Entrou ou saiu?">
+        <button type="button" role="radio" class="tipo-botao saida"
+                [attr.aria-checked]="tipo() === 'expense'" (click)="setTipo('expense')">
+          <mat-icon aria-hidden="true">south_east</mat-icon> Saiu
+        </button>
+        <button type="button" role="radio" class="tipo-botao entrada"
+                [attr.aria-checked]="tipo() === 'income'" (click)="setTipo('income')">
+          <mat-icon aria-hidden="true">north_east</mat-icon> Entrou
+        </button>
+      </div>
+
+      <!-- 2. Quanto? -->
+      <div class="valor" [class.invalido]="valorTocado() && !valorValido()">
+        <label class="campo-rotulo" for="rapido-valor">Quanto?</label>
+        <div class="valor-caixa" [class.entrada]="tipo() === 'income'">
+          <span class="valor-moeda" aria-hidden="true">R$</span>
+          <input #valorInput id="rapido-valor" class="valor-input tabular" type="text" inputmode="numeric"
+                 autocomplete="off" placeholder="0,00" [value]="valorTexto()"
+                 (input)="onValorInput($event)"
+                 [attr.aria-invalid]="valorTocado() && !valorValido()" aria-describedby="rapido-valor-erro">
+        </div>
+        @if (valorTocado() && !valorValido()) {
+          <p class="erro-texto" id="rapido-valor-erro">Digite o valor.</p>
+        }
+      </div>
+
+      <!-- 3. Em qual conta? (só se ela tiver contas) -->
+      @if (contas().length > 0) {
+        <div class="bloco">
+          <span class="campo-rotulo" id="rapido-conta">{{ tipo() === 'income' ? 'Entrou em qual conta?' : 'Saiu de qual conta?' }}</span>
+          <div class="opcoes" role="radiogroup" aria-labelledby="rapido-conta">
+            @for (c of contas(); track c.id) {
+              <button type="button" role="radio" class="opcao" [attr.aria-checked]="contaId() === c.id" (click)="escolherConta(c.id)">
+                <i class="ponto" [style.background]="categoryColor(c.color)" aria-hidden="true"></i>{{ c.name }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- 4. Categoria (opcional) -->
+      <div class="bloco">
+        <span class="campo-rotulo" id="rapido-cat">Categoria <span class="opcional">(se quiser)</span></span>
+        @if (categorias().length === 0) {
+          <p class="campo-ajuda">Você ainda não tem categorias de {{ tipo() === 'income' ? 'entrada' : 'saída' }}. Dá para lançar assim mesmo.</p>
+        } @else {
+          <div class="opcoes" role="radiogroup" aria-labelledby="rapido-cat">
+            @for (cat of categoriasVisiveis(); track cat.id) {
+              <button type="button" role="radio" class="opcao" [attr.aria-checked]="categoriaId() === cat.id" (click)="escolherCategoria(cat.id)">
+                <mat-icon aria-hidden="true" [style.color]="categoryColor(cat.color)">{{ cat.icon || 'sell' }}</mat-icon>{{ cat.name }}
+              </button>
+            }
+            @if (categoriasEscondidas() > 0) {
+              <button type="button" class="opcao mais" (click)="verTodasCategorias.set(true)">
+                + {{ categoriasEscondidas() }} {{ categoriasEscondidas() === 1 ? 'outra' : 'outras' }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Descrição (opcional) -->
+      <label class="campo-rotulo" for="rapido-desc">Descrição <span class="opcional">(se quiser)</span></label>
+      <mat-form-field appearance="outline" class="dlg-campo">
+        <input matInput id="rapido-desc" name="descricao" autocomplete="off" maxlength="120"
+               [placeholder]="tipo() === 'income' ? 'Ex.: Pix do cliente' : 'Ex.: Mercado'"
+               [value]="descricao()" (input)="descricao.set($any($event.target).value)">
+      </mat-form-field>
+
+      <!-- Data: hoje, a não ser que ela mude -->
+      <div class="data-linha">
+        <mat-icon aria-hidden="true">event</mat-icon>
+        <span class="data-rotulo">{{ rotuloData() }}</span>
+        @if (!mudandoData()) {
+          <button type="button" class="link" (click)="mudandoData.set(true); picker.open()">Mudar data</button>
+        }
+        @if (rotuloData() !== 'Hoje') {
+          <button type="button" class="link" (click)="voltarParaHoje()">Voltar para hoje</button>
+        }
+        <input class="data-oculta" [matDatepicker]="picker" [max]="hoje" [value]="data_()" tabindex="-1" aria-hidden="true"
+               (dateChange)="onDataEscolhida($event.value)">
+        <mat-datepicker #picker (closed)="mudandoData.set(false)"></mat-datepicker>
+      </div>
+
+      <p class="completo">
+        Precisa de vencimento, parcelas ou observação?
+        <button type="button" class="link" (click)="abrirCompleto()" [disabled]="salvando()">Abrir formulário completo</button>
+      </p>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dlg-acoes">
+    <button mat-stroked-button type="button" (click)="lancar(true)" [disabled]="salvando()" aria-label="Lançar e fazer outro">
+      <span class="so-largo">Lançar e fazer outro</span><span class="so-estreito">Lançar + outro</span>
+    </button>
+    <button mat-flat-button color="primary" type="submit" form="rapido-form" [disabled]="salvando()">
+      @if (salvando()) { <mat-spinner diameter="18" aria-label="Lançando"></mat-spinner> } @else { Lançar }
+    </button>
+  </mat-dialog-actions>
+</div>

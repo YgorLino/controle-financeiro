@@ -65,7 +65,7 @@ export class MainLayoutComponent {
     this.isMobile.set(window.innerWidth < 768);
   }
 
-  /** Atalho N abre "Novo lançamento" (fora de campos de texto e diálogos). */
+  /** Atalho N abre o lançamento rápido (fora de campos de texto e diálogos). */
   @HostListener('document:keydown', ['$event'])
   onKeydown(e: KeyboardEvent): void {
     if (e.key !== 'n' && e.key !== 'N') return;
@@ -112,7 +112,7 @@ export class MainLayoutComponent {
   });
 
   novoLancamento(): void {
-    this.lancamento.open({
+    this.lancamento.openRapido({
       defaultMonth: format(this.monthState.month(), 'yyyy-MM-01')
     }).subscribe();
   }

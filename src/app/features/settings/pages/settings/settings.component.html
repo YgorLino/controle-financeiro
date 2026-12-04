@@ -42,6 +42,67 @@
     </form>
   </section>
 
+  <!-- Contas -->
+  <section class="secao" aria-labelledby="s-contas">
+    <div class="secao-cabeca">
+      <h2 id="s-contas">Contas</h2>
+      <p>Onde seu dinheiro fica: Nubank, Inter, dinheiro na carteira. Elas aparecem no lançamento rápido e no resumo por conta.</p>
+    </div>
+    <div class="secao-corpo">
+      @if (contas().length === 0 && contaEditando() === null) {
+        <p class="t-legenda contas-vazio">Você ainda não cadastrou nenhuma conta.</p>
+      }
+      @if (contas().length > 0) {
+        <ul class="contas-lista">
+          @for (c of contas(); track c.id) {
+            <li class="conta-linha">
+              <i class="ponto" [style.background]="categoryColor(c.color)" aria-hidden="true"></i>
+              <span class="conta-nome">{{ c.name }}</span>
+              <button mat-icon-button type="button" (click)="editarConta(c)" [attr.aria-label]="'Editar conta ' + c.name">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button type="button" class="conta-excluir" (click)="excluirConta(c)" [attr.aria-label]="'Excluir conta ' + c.name">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (contaEditando() !== null) {
+        <form class="conta-form" (submit)="$event.preventDefault(); salvarConta()" novalidate>
+          <label class="campo-rotulo" for="cfg-conta-nome">{{ contaEditando() === 'nova' ? 'Nome da nova conta' : 'Nome da conta' }}</label>
+          <mat-form-field appearance="outline">
+            <input matInput id="cfg-conta-nome" name="contaNome" maxlength="40" placeholder="Ex.: Nubank"
+                   autocomplete="off" [value]="contaNome()" (input)="contaNome.set($any($event.target).value)">
+          </mat-form-field>
+          <span class="campo-rotulo" id="cfg-conta-cor">Cor</span>
+          <div class="cores" role="radiogroup" aria-labelledby="cfg-conta-cor">
+            @for (p of paleta; track p.hex) {
+              <button type="button" role="radio" class="cor" [style.background]="p.token"
+                      [attr.aria-checked]="contaCor().toLowerCase() === p.hex.toLowerCase()"
+                      [attr.aria-label]="p.name" (click)="contaCor.set(p.hex)">
+                <mat-icon aria-hidden="true">check</mat-icon>
+              </button>
+            }
+          </div>
+          <div class="acoes">
+            <button mat-button type="button" (click)="cancelarConta()" [disabled]="contaSalvando()">Cancelar</button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="!contaNome().trim() || contaSalvando()">
+              @if (contaSalvando()) { <mat-spinner diameter="18" aria-label="Salvando"></mat-spinner> } @else { Salvar conta }
+            </button>
+          </div>
+        </form>
+      } @else {
+        <div class="acoes inicio" [class.com-lista]="contas().length > 0">
+          <button mat-stroked-button type="button" (click)="novaConta()">
+            <mat-icon>add</mat-icon> Adicionar conta
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+
   <!-- Segurança -->
   <section class="secao" aria-labelledby="s-seg">
     <div class="secao-cabeca">
@@ -145,6 +206,45 @@
           <mat-icon>logout</mat-icon> Sair da conta
         </button>
       </div>
+    </div>
+  </section>
+
+  <section class="secao perigo" aria-labelledby="s-zerar">
+    <div class="secao-cabeca">
+      <h2 id="s-zerar">Zerar conta</h2>
+      <p>Apaga tudo e começa do zero. Seu login e seu plano continuam valendo.</p>
+    </div>
+    <div class="secao-corpo">
+      @if (!zerarAberto()) {
+        <div class="acoes inicio">
+          <button mat-stroked-button color="warn" type="button" (click)="abrirZerar()">
+            <mat-icon>restart_alt</mat-icon> Zerar minha conta
+          </button>
+        </div>
+      } @else {
+        <div class="zerar" role="group" aria-labelledby="zerar-titulo">
+          <p class="zerar-titulo" id="zerar-titulo"><mat-icon aria-hidden="true">warning</mat-icon>Isto não tem volta.</p>
+          <p class="zerar-texto">Vamos apagar para sempre, do nosso banco de dados:</p>
+          <ul class="zerar-lista">
+            <li>todas as movimentações, de todos os meses;</li>
+            <li>todas as recorrências e parcelamentos;</li>
+            <li>todas as categorias e contas.</li>
+          </ul>
+          <p class="zerar-texto">Se quiser guardar uma cópia, exporte suas movimentações antes.</p>
+          <label class="campo-rotulo" for="cfg-zerar">Para confirmar, digite <strong>{{ PALAVRA_ZERAR }}</strong></label>
+          <mat-form-field appearance="outline">
+            <input matInput id="cfg-zerar" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                   [value]="zerarTexto()" (input)="zerarTexto.set($any($event.target).value)"
+                   (keydown.enter)="zerarConta()">
+          </mat-form-field>
+          <div class="acoes">
+            <button mat-button type="button" (click)="fecharZerar()" [disabled]="zerando()">Cancelar</button>
+            <button mat-flat-button color="warn" type="button" (click)="zerarConta()" [disabled]="!zerarLiberado() || zerando()">
+              @if (zerando()) { <mat-spinner diameter="18" aria-label="Apagando"></mat-spinner> } @else { Apagar tudo }
+            </button>
+          </div>
+        </div>
+      }
     </div>
   </section>
 </div>

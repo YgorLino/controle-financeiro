@@ -3,7 +3,8 @@ import {
   Component, ChangeDetectionStrategy, OnInit, inject, signal, computed, DestroyRef
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -17,6 +18,14 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { ThemeService, Theme } from '../../../../core/services/theme.service';
 import { AccessService } from '../../../../core/services/access.service';
+import { AccountService } from '../../../../core/services/account.service';
+import { CategoryService } from '../../../../core/services/category.service';
+import { TransactionService } from '../../../../core/services/transaction.service';
+import { RecurringTransactionService } from '../../../../core/services/recurring-transaction.service';
+import { LancamentosEventsService } from '../../../../core/services/lancamentos-events.service';
+import { Account } from '../../../../core/models/account.model';
+import { CATEGORY_PALETTE, categoryColor } from '../../../../shared/utils/category-color.utils';
+import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { forcaSenha, mensagemErroAuth, ROTULO_FORCA } from '../../../auth/pages/auth-errors';
 
 function passwordMatchValidator(control: AbstractControl) {
@@ -44,6 +53,30 @@ export class SettingsComponent implements OnInit {
   private readonly notify = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
   public readonly accessService = inject(AccessService);
+  private readonly accountService = inject(AccountService);
+  private readonly categoryService = inject(CategoryService);
+  private readonly transactionService = inject(TransactionService);
+  private readonly recurringService = inject(RecurringTransactionService);
+  private readonly events = inject(LancamentosEventsService);
+  private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
+
+  // ── Contas ──────────────────────────────────────────────────────────────
+  readonly contas = this.accountService.accounts;
+  readonly paleta = CATEGORY_PALETTE;
+  readonly categoryColor = categoryColor;
+  /** null = formulário fechado; 'nova' = criando; id = editando essa conta. */
+  readonly contaEditando = signal<string | null>(null);
+  readonly contaNome = signal('');
+  readonly contaCor = signal<string>(CATEGORY_PALETTE[0].hex);
+  readonly contaSalvando = signal(false);
+
+  // ── Zerar conta ─────────────────────────────────────────────────────────
+  readonly PALAVRA_ZERAR = 'ZERAR';
+  readonly zerarAberto = signal(false);
+  readonly zerarTexto = signal('');
+  readonly zerarLiberado = computed(() => this.zerarTexto().trim().toUpperCase() === this.PALAVRA_ZERAR);
+  readonly zerando = signal(false);
 
   readonly profileLoading = signal(false);
   readonly passwordLoading = signal(false);
@@ -88,6 +121,8 @@ export class SettingsComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.accountService.loadAccounts().catch(() =>
+      this.notify.error('Não foi possível carregar suas contas.'));
     const profile = this.auth.profile();
     if (profile) {
       this.profileForm.patchValue({ name: profile.name, email: profile.email });
@@ -154,5 +189,102 @@ export class SettingsComponent implements OnInit {
 
   async signOut(): Promise<void> {
     await this.auth.signOut();
+  }
+
+  // ── Contas ──────────────────────────────────────────────────────────────
+  novaConta(): void {
+    this.contaNome.set('');
+    // Sugere a primeira cor ainda não usada.
+    const usadas = new Set(this.contas().map(c => c.color.toLowerCase()));
+    const livre = CATEGORY_PALETTE.find(p => !usadas.has(p.hex.toLowerCase()));
+    this.contaCor.set((livre ?? CATEGORY_PALETTE[0]).hex);
+    this.contaEditando.set('nova');
+  }
+
+  editarConta(c: Account): void {
+    this.contaNome.set(c.name);
+    this.contaCor.set(c.color);
+    this.contaEditando.set(c.id);
+  }
+
+  cancelarConta(): void {
+    this.contaEditando.set(null);
+  }
+
+  async salvarConta(): Promise<void> {
+    const nome = this.contaNome().trim();
+    if (!nome) return;
+    const editando = this.contaEditando();
+    const repetida = this.contas().some(c => c.id !== editando && c.name.toLowerCase() === nome.toLowerCase());
+    if (repetida) { this.notify.error(`Você já tem uma conta chamada "${nome}".`); return; }
+    this.contaSalvando.set(true);
+    try {
+      if (editando === 'nova') {
+        await this.accountService.createAccount({ name: nome, color: this.contaCor() });
+        this.notify.success(`Conta "${nome}" criada.`);
+      } else if (editando) {
+        await this.accountService.updateAccount(editando, { name: nome, color: this.contaCor() });
+        this.notify.success('Conta atualizada.');
+      }
+      this.contaEditando.set(null);
+    } catch (err: any) {
+      this.notify.error(err?.message ?? 'Não foi possível salvar a conta. Tente de novo.');
+    } finally {
+      this.contaSalvando.set(false);
+    }
+  }
+
+  excluirConta(c: Account): void {
+    this.dialog.open(ConfirmDialogComponent, {
+      width: '420px', maxWidth: '96vw', panelClass: 'mp-dialog',
+      data: {
+        title: `Excluir a conta "${c.name}"?`,
+        message: 'Os lançamentos dela continuam salvos, só ficam sem conta.',
+        confirmLabel: 'Excluir conta',
+        danger: true
+      }
+    }).afterClosed().subscribe(async ok => {
+      if (!ok) return;
+      try {
+        await this.accountService.deleteAccount(c.id);
+        if (this.contaEditando() === c.id) this.contaEditando.set(null);
+        this.events.changed();
+        this.notify.success('Conta excluída.');
+      } catch (err: any) {
+        this.notify.error(err?.message ?? 'Não foi possível excluir a conta.');
+      }
+    });
+  }
+
+  // ── Zerar conta ─────────────────────────────────────────────────────────
+  abrirZerar(): void {
+    this.zerarTexto.set('');
+    this.zerarAberto.set(true);
+  }
+
+  fecharZerar(): void {
+    this.zerarAberto.set(false);
+    this.zerarTexto.set('');
+  }
+
+  async zerarConta(): Promise<void> {
+    if (!this.zerarLiberado() || this.zerando()) return;
+    this.zerando.set(true);
+    try {
+      await this.transactionService.resetAllData();
+      await Promise.all([
+        this.categoryService.loadCategories(),
+        this.accountService.loadAccounts(),
+        this.recurringService.loadRecurring()
+      ]);
+      this.events.changed();
+      this.fecharZerar();
+      this.notify.success('Pronto. Sua conta está zerada e pronta para começar de novo.');
+      this.router.navigate(['/dashboard']);
+    } catch (err: any) {
+      this.notify.error(err?.message ?? 'Não foi possível zerar a conta. Nada foi apagado. Tente de novo.');
+    } finally {
+      this.zerando.set(false);
+    }
   }
 }

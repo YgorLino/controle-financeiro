@@ -80,7 +80,8 @@ export class TransactionService {
 
     const { data, error } = await this.supabase.client
       .from('transactions')
-      .update({ ...payload, account_id: payload.account_id || null })
+      // Só mexe na conta quando ela vem no payload (ex.: marcar como pago não pode apagá-la).
+      .update('account_id' in payload ? { ...payload, account_id: payload.account_id || null } : payload)
       .eq('id', id)
       .select(`*, category:categories!category_id(id, name, color, transaction_type), account:accounts!account_id(id, name, color)`)
       .single();
@@ -331,5 +332,15 @@ export class TransactionService {
         .eq('id', id)
     );
     await Promise.all(updates);
+  }
+
+  /**
+   * Zera a conta: apaga lançamentos, recorrências, categorias, contas e cartões
+   * do usuário logado (tudo numa transação só, no banco). Perfil e assinatura ficam.
+   */
+  async resetAllData(): Promise<void> {
+    const { error } = await this.supabase.client.rpc('reset_my_data');
+    if (error) throw error;
+    this._transactions.set([]);
   }
 }

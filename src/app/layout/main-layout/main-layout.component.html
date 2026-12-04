@@ -83,7 +83,7 @@
            [attr.aria-current]="r2.isActive ? 'page' : null">
           <mat-icon aria-hidden="true">receipt_long</mat-icon><span>Movimentações</span>
         </a>
-        <button type="button" class="mais-central" (click)="novoLancamento()" aria-label="Novo lançamento">
+        <button type="button" class="mais-central" (click)="novoLancamento()" aria-label="Lançamento rápido">
           <mat-icon aria-hidden="true">add</mat-icon>
         </button>
         <a routerLink="/recurring" [queryParams]="mesParams()" routerLinkActive="ativo" #r3="routerLinkActive"

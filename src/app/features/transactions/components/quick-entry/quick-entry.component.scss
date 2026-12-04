@@ -1,0 +1,188 @@
+:host { display: block; }
+
+.dlg-sub.salvo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--verde-forte);
+  .mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--verde); }
+}
+:host-context([data-theme='dark']) .dlg-sub.salvo { color: var(--verde); }
+
+// ── Entrou / Saiu ────────────────────────────────────────────────────────
+.tipo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.tipo-botao {
+  appearance: none;
+  height: 52px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--borda-forte);
+  background: var(--superficie);
+  color: var(--aco);
+  font: 700 16px/1 var(--font-sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+
+  .mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  &:hover { color: var(--grafite); }
+  &:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+
+  &.saida[aria-checked='true'] {
+    border-color: var(--saida);
+    background: color-mix(in srgb, var(--saida) 10%, var(--superficie));
+    color: var(--saida);
+  }
+  &.entrada[aria-checked='true'] {
+    border-color: var(--entrada);
+    background: color-mix(in srgb, var(--entrada) 10%, var(--superficie));
+    color: var(--entrada);
+  }
+}
+
+// ── Valor (mesmo visual do formulário completo) ──────────────────────────
+.valor {
+  margin-bottom: var(--space-4);
+
+  .valor-caixa {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--radius-md);
+    background: var(--superficie);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+
+    &:focus-within { border-color: var(--verde); box-shadow: 0 0 0 1px var(--verde); }
+  }
+  &.invalido .valor-caixa { border-color: var(--perigo); }
+
+  .valor-moeda {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--aco);
+  }
+  .valor-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--saida);
+    font-family: var(--font-display);
+    font-size: 36px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+
+    &::placeholder { color: var(--borda-forte); }
+  }
+  .valor-caixa.entrada .valor-input { color: var(--entrada); }
+}
+
+// ── Botões de escolha (contas e categorias) ──────────────────────────────
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: 6px;
+}
+
+.opcao {
+  appearance: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--borda-forte);
+  background: var(--superficie);
+  color: var(--grafite);
+  font: 600 14px/1 var(--font-sans);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+
+  .mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  .ponto { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  &:hover { border-color: var(--aco); }
+  &:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+
+  &[aria-checked='true'] {
+    border-color: var(--verde);
+    background: var(--verde-suave);
+    box-shadow: 0 0 0 1px var(--verde);
+  }
+
+  &.mais { color: var(--aco); border-style: dashed; }
+}
+
+// ── Data ─────────────────────────────────────────────────────────────────
+.data-linha {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px var(--space-3);
+  font-size: 14px;
+  color: var(--grafite);
+
+  > .mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--aco); }
+  .data-rotulo { font-weight: 600; text-transform: capitalize; }
+}
+
+.link {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--verde);
+  font: 600 14px/1 var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  &:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+}
+
+// Âncora invisível do calendário (o datepicker precisa de um input).
+.data-oculta {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}
+
+// ── Formulário completo ─────────────────────────────────────────────────
+.completo {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--borda);
+  font-size: 13px;
+  color: var(--aco);
+  .link { font-size: 13px; }
+}
+
+.dlg-acoes.mat-mdc-dialog-actions .mat-mdc-button-base { min-width: 0; }
+
+.so-estreito { display: none; }
+
+@media (max-width: 599px) {
+  .valor .valor-input { font-size: 30px; }
+  .so-largo { display: none; }
+  .so-estreito { display: inline; }
+}

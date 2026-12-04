@@ -20,6 +20,7 @@ export interface Transaction {
   updated_at: string;
   // Join
   category?: import('./category.model').Category | null;
+  account?: { id: string; name: string; color: string } | null;
 }
 
 export interface TransactionFormData {

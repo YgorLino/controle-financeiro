@@ -66,6 +66,28 @@
         actionIcon="receipt_long"
         (action)="router.navigate(['/transactions'], { queryParams: { mes: mesParam() } })" />
     } @else {
+      <!-- Por conta -->
+      @if (temContas()) {
+        <section class="cm-card por-conta" aria-labelledby="pconta-titulo">
+          <div class="card-cab">
+            <h2 class="cm-section-title" id="pconta-titulo">Por conta</h2>
+            <span class="t-legenda">O que já entrou e saiu em {{ nomeMes() }}</span>
+          </div>
+          <ul class="pconta-lista">
+            @for (c of porConta(); track c.id) {
+              <li class="pconta">
+                <span class="pconta-nome"><i class="ponto" [style.background]="c.cor" aria-hidden="true"></i>{{ c.nome }}</span>
+                <span class="pconta-valores">
+                  <span class="pconta-item"><span class="t-legenda">Entrou</span><app-money [value]="c.entrou" type="entrada" /></span>
+                  <span class="pconta-item"><span class="t-legenda">Saiu</span><app-money [value]="c.saiu" type="saida" /></span>
+                  <span class="pconta-item saldo"><span class="t-legenda">Saldo</span><app-money [value]="c.saldo" type="saldo" /></span>
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
       <!-- Contas a pagar -->
       <section class="cm-card contas" aria-labelledby="contas-titulo">
         <div class="card-cab">

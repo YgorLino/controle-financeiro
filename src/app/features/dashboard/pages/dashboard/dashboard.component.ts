@@ -16,6 +16,7 @@ import {
 } from 'chart.js';
 import { TransactionService } from '../../../../core/services/transaction.service';
 import { CategoryService } from '../../../../core/services/category.service';
+import { AccountService } from '../../../../core/services/account.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ThemeService } from '../../../../core/services/theme.service';
 import { NotificationService } from '../../../../core/services/notification.service';
@@ -55,6 +56,15 @@ export interface CategorySlice {
 
 interface GrupoContas { titulo: string; itens: Transaction[]; }
 
+interface ResumoConta {
+  id: string | null;
+  nome: string;
+  cor: string;
+  entrou: number;
+  saiu: number;
+  saldo: number;
+}
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -70,6 +80,7 @@ interface GrupoContas { titulo: string; itens: Transaction[]; }
 export class DashboardComponent implements OnInit {
   private readonly transactionService = inject(TransactionService);
   private readonly categoryService = inject(CategoryService);
+  private readonly accountService = inject(AccountService);
   private readonly auth = inject(AuthService);
   private readonly theme = inject(ThemeService);
   private readonly notify = inject(NotificationService);
@@ -190,6 +201,35 @@ export class DashboardComponent implements OnInit {
   });
 
   readonly mesParam = computed(() => format(this.currentMonthDate(), 'yyyy-MM'));
+
+  // ── Por conta (o que já entrou e saiu de cada conta no mês) ─────────────
+  readonly temContas = computed(() => this.accountService.accounts().length > 0);
+
+  readonly porConta = computed<ResumoConta[]>(() => {
+    const contas = this.accountService.accounts();
+    if (contas.length === 0) return [];
+    const mapa = new Map<string | null, ResumoConta>(
+      contas.map(c => [c.id, { id: c.id, nome: c.name, cor: categoryColor(c.color), entrou: 0, saiu: 0, saldo: 0 }])
+    );
+    // Mesma regra do "Em caixa": pago, com pagamento dentro do mês exibido.
+    const mes = format(this.currentMonthDate(), 'yyyy-MM');
+    for (const t of this.activeTxns()) {
+      if (t.status !== 'paid' || !t.payment_date?.startsWith(mes)) continue;
+      const chave = t.account_id && mapa.has(t.account_id) ? t.account_id : null;
+      if (!mapa.has(chave)) {
+        mapa.set(null, { id: null, nome: 'Sem conta', cor: CATEGORY_PALETTE[5].token, entrou: 0, saiu: 0, saldo: 0 });
+      }
+      const r = mapa.get(chave)!;
+      const v = Number(t.amount) || 0;
+      if (t.transaction_type === 'income') r.entrou += v; else r.saiu += v;
+      r.saldo = r.entrou - r.saiu;
+    }
+    // Contas com movimento primeiro; "Sem conta" sempre no fim.
+    return [...mapa.values()].sort((a, b) =>
+      (a.id === null ? 1 : 0) - (b.id === null ? 1 : 0)
+      || (b.entrou + b.saiu) - (a.entrou + a.saiu)
+      || a.nome.localeCompare(b.nome, 'pt-BR'));
+  });
 
   // ── Contas a pagar ────────────────────────────────────────────────────
   readonly gruposContas = computed<GrupoContas[]>(() => {
@@ -473,7 +513,8 @@ export class DashboardComponent implements OnInit {
         this.transactionService.loadTransactions(monthStr),
         this.categoryService.loadCategories(),
         this.transactionService.getDashboardSummary(monthStr),
-        this.transactionService.getMonthlyTrend(monthStr, 6).catch(() => [] as MonthlyTrendPoint[])
+        this.transactionService.getMonthlyTrend(monthStr, 6).catch(() => [] as MonthlyTrendPoint[]),
+        this.accountService.loadAccounts().catch(() => undefined)
       ]);
       this.summary.set(summary);
       this.trend.set(trend);
