@@ -67,6 +67,21 @@
       }
     </mat-menu>
 
+    @if (contas().length > 0) {
+      <button type="button" class="filtro-chip" [class.ativo]="conta()" [matMenuTriggerFor]="menuConta">
+        {{ rotuloConta() }}<mat-icon aria-hidden="true">expand_more</mat-icon>
+      </button>
+      <mat-menu #menuConta="matMenu">
+        <button mat-menu-item role="menuitemradio" [attr.aria-checked]="conta() === ''" (click)="setConta('')">Todas as contas</button>
+        @for (c of contas(); track c.id) {
+          <button mat-menu-item role="menuitemradio" [attr.aria-checked]="conta() === c.id" (click)="setConta(c.id)">
+            <i class="ponto" [style.background]="categoryColor(c.color)"></i>{{ c.name }}
+          </button>
+        }
+        <button mat-menu-item role="menuitemradio" [attr.aria-checked]="conta() === 'sem'" (click)="setConta('sem')">Sem conta</button>
+      </mat-menu>
+    }
+
     @if (temFiltro()) {
       <button mat-button type="button" class="limpar" (click)="limparFiltros()">Limpar filtros</button>
     }

@@ -1,8 +1,9 @@
 // src/app/features/transactions/components/quick-entry/quick-entry.component.ts
 import {
-  Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, ElementRef, viewChild
+  Component, ChangeDetectionStrategy, inject, signal, computed, OnInit, ElementRef, viewChild,
+  Injector, afterNextRender
 } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -19,7 +20,8 @@ import { NotificationService } from '../../../../core/services/notification.serv
 import { SupabaseService } from '../../../../core/services/supabase.service';
 import { LancamentosEventsService } from '../../../../core/services/lancamentos-events.service';
 import { TransactionType } from '../../../../core/models/transaction.model';
-import { categoryColor } from '../../../../shared/utils/category-color.utils';
+import { categoryColor, CATEGORY_PALETTE } from '../../../../shared/utils/category-color.utils';
+import { CategoryFormComponent } from '../../../categories/components/category-form/category-form.component';
 import { formatBRL } from '../../../../shared/components/money/money.component';
 
 const FORMATO = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -58,6 +60,8 @@ export class QuickEntryComponent implements OnInit {
   private readonly supabase = inject(SupabaseService);
   private readonly notify = inject(NotificationService);
   private readonly events = inject(LancamentosEventsService);
+  private readonly dialog = inject(MatDialog);
+  private readonly injector = inject(Injector);
   private readonly data: QuickEntryDialogData = inject(MAT_DIALOG_DATA, { optional: true }) ?? {};
 
   private readonly valorInput = viewChild<ElementRef<HTMLInputElement>>('valorInput');
@@ -77,6 +81,12 @@ export class QuickEntryComponent implements OnInit {
   readonly salvando = signal(false);
   readonly salvos = signal(0);
   readonly ultimoSalvo = signal<string | null>(null);
+
+  // Conta nova criada ali mesmo, sem sair do lançamento.
+  readonly criandoConta = signal(false);
+  readonly novaContaNome = signal('');
+  readonly salvandoConta = signal(false);
+  private readonly novaContaInput = viewChild<ElementRef<HTMLInputElement>>('novaContaInput');
 
   /** Contagem de uso de cada categoria nos lançamentos recentes. */
   private readonly usoCategorias = signal<Map<string, number>>(new Map());
@@ -246,6 +256,53 @@ export class QuickEntryComponent implements OnInit {
       this.notify.error(err?.message ?? 'Não foi possível lançar. Tente de novo.');
     } finally {
       this.salvando.set(false);
+    }
+  }
+
+  // ── Criar categoria e conta sem sair do lançamento ─────────────────────
+  novaCategoria(): void {
+    this.dialog.open(CategoryFormComponent, {
+      width: '440px',
+      maxWidth: '96vw',
+      panelClass: 'mp-dialog',
+      data: { defaultType: this.tipo() }
+    }).afterClosed().subscribe((id: string | undefined) => {
+      // O serviço já colocou a categoria na lista; aqui só deixa ela escolhida.
+      if (id) this.categoriaId.set(id);
+    });
+  }
+
+  abrirNovaConta(): void {
+    this.novaContaNome.set('');
+    this.criandoConta.set(true);
+    // O botão clicado some da tela; foca o campo assim que ele aparecer.
+    afterNextRender(() => this.novaContaInput()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  cancelarNovaConta(): void {
+    this.criandoConta.set(false);
+  }
+
+  async salvarNovaConta(): Promise<void> {
+    const nome = this.novaContaNome().trim();
+    if (!nome || this.salvandoConta()) return;
+    const existente = this.contas().find(c => c.name.toLowerCase() === nome.toLowerCase());
+    if (existente) {
+      this.contaId.set(existente.id);
+      this.criandoConta.set(false);
+      return;
+    }
+    this.salvandoConta.set(true);
+    try {
+      const usadas = new Set(this.contas().map(c => c.color.toLowerCase()));
+      const cor = (CATEGORY_PALETTE.find(p => !usadas.has(p.hex.toLowerCase())) ?? CATEGORY_PALETTE[0]).hex;
+      const conta = await this.accountService.createAccount({ name: nome, color: cor });
+      this.contaId.set(conta.id);
+      this.criandoConta.set(false);
+    } catch (err: any) {
+      this.notify.error(err?.message ?? 'Não foi possível criar a conta. Tente de novo.');
+    } finally {
+      this.salvandoConta.set(false);
     }
   }
 }

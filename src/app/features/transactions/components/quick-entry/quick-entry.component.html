@@ -41,39 +41,58 @@
         }
       </div>
 
-      <!-- 3. Em qual conta? (só se ela tiver contas) -->
-      @if (contas().length > 0) {
-        <div class="bloco">
-          <span class="campo-rotulo" id="rapido-conta">{{ tipo() === 'income' ? 'Entrou em qual conta?' : 'Saiu de qual conta?' }}</span>
-          <div class="opcoes" role="radiogroup" aria-labelledby="rapido-conta">
-            @for (c of contas(); track c.id) {
-              <button type="button" role="radio" class="opcao" [attr.aria-checked]="contaId() === c.id" (click)="escolherConta(c.id)">
-                <i class="ponto" [style.background]="categoryColor(c.color)" aria-hidden="true"></i>{{ c.name }}
-              </button>
-            }
-          </div>
+      <!-- 3. Em qual conta? -->
+      <div class="bloco">
+        <span class="campo-rotulo" id="rapido-conta">
+          {{ tipo() === 'income' ? 'Entrou em qual conta?' : 'Saiu de qual conta?' }}
+          @if (contas().length === 0) { <span class="opcional">(se quiser)</span> }
+        </span>
+        <div class="opcoes" role="radiogroup" aria-labelledby="rapido-conta">
+          @for (c of contas(); track c.id) {
+            <button type="button" role="radio" class="opcao" [attr.aria-checked]="contaId() === c.id" (click)="escolherConta(c.id)">
+              <i class="ponto" [style.background]="categoryColor(c.color)" aria-hidden="true"></i>{{ c.name }}
+            </button>
+          }
+          @if (!criandoConta()) {
+            <button type="button" class="opcao nova" (click)="abrirNovaConta()">
+              <mat-icon aria-hidden="true">add</mat-icon>{{ contas().length === 0 ? 'Cadastrar conta' : 'Nova conta' }}
+            </button>
+          }
         </div>
-      }
+        @if (criandoConta()) {
+          <div class="nova-linha">
+            <input #novaContaInput class="nova-input" type="text" maxlength="40" autocomplete="off"
+                   placeholder="Ex.: Nubank" aria-label="Nome da nova conta"
+                   [value]="novaContaNome()" (input)="novaContaNome.set($any($event.target).value)"
+                   (keydown.enter)="$event.preventDefault(); salvarNovaConta()"
+                   (keydown.escape)="$event.stopPropagation(); cancelarNovaConta()">
+            <button mat-button type="button" (click)="cancelarNovaConta()" [disabled]="salvandoConta()">Cancelar</button>
+            <button mat-flat-button color="primary" type="button" (click)="salvarNovaConta()"
+                    [disabled]="!novaContaNome().trim() || salvandoConta()">
+              @if (salvandoConta()) { <mat-spinner diameter="18" aria-label="Salvando"></mat-spinner> } @else { Criar }
+            </button>
+          </div>
+        }
+      </div>
 
       <!-- 4. Categoria (opcional) -->
       <div class="bloco">
         <span class="campo-rotulo" id="rapido-cat">Categoria <span class="opcional">(se quiser)</span></span>
-        @if (categorias().length === 0) {
-          <p class="campo-ajuda">Você ainda não tem categorias de {{ tipo() === 'income' ? 'entrada' : 'saída' }}. Dá para lançar assim mesmo.</p>
-        } @else {
-          <div class="opcoes" role="radiogroup" aria-labelledby="rapido-cat">
-            @for (cat of categoriasVisiveis(); track cat.id) {
-              <button type="button" role="radio" class="opcao" [attr.aria-checked]="categoriaId() === cat.id" (click)="escolherCategoria(cat.id)">
-                <mat-icon aria-hidden="true" [style.color]="categoryColor(cat.color)">{{ cat.icon || 'sell' }}</mat-icon>{{ cat.name }}
-              </button>
-            }
-            @if (categoriasEscondidas() > 0) {
-              <button type="button" class="opcao mais" (click)="verTodasCategorias.set(true)">
-                + {{ categoriasEscondidas() }} {{ categoriasEscondidas() === 1 ? 'outra' : 'outras' }}
-              </button>
-            }
-          </div>
-        }
+        <div class="opcoes" role="radiogroup" aria-labelledby="rapido-cat">
+          @for (cat of categoriasVisiveis(); track cat.id) {
+            <button type="button" role="radio" class="opcao" [attr.aria-checked]="categoriaId() === cat.id" (click)="escolherCategoria(cat.id)">
+              <mat-icon aria-hidden="true" [style.color]="categoryColor(cat.color)">{{ cat.icon || 'sell' }}</mat-icon>{{ cat.name }}
+            </button>
+          }
+          @if (categoriasEscondidas() > 0) {
+            <button type="button" class="opcao mais" (click)="verTodasCategorias.set(true)">
+              + {{ categoriasEscondidas() }} {{ categoriasEscondidas() === 1 ? 'outra' : 'outras' }}
+            </button>
+          }
+          <button type="button" class="opcao nova" (click)="novaCategoria()">
+            <mat-icon aria-hidden="true">add</mat-icon>{{ categorias().length === 0 ? 'Criar categoria' : 'Nova' }}
+          </button>
+        </div>
       </div>
 
       <!-- Descrição (opcional) -->

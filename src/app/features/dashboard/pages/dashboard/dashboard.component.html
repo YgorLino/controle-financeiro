@@ -71,17 +71,21 @@
         <section class="cm-card por-conta" aria-labelledby="pconta-titulo">
           <div class="card-cab">
             <h2 class="cm-section-title" id="pconta-titulo">Por conta</h2>
-            <span class="t-legenda">O que já entrou e saiu em {{ nomeMes() }}</span>
+            <a routerLink="/settings" fragment="contas" class="ver-tudo">Gerenciar contas</a>
+            <span class="t-legenda pconta-legenda">O que já entrou e saiu em {{ nomeMes() }}</span>
           </div>
           <ul class="pconta-lista">
             @for (c of porConta(); track c.id) {
-              <li class="pconta">
-                <span class="pconta-nome"><i class="ponto" [style.background]="c.cor" aria-hidden="true"></i>{{ c.nome }}</span>
+              <li>
+                <a class="pconta" routerLink="/transactions" [queryParams]="{ mes: mesParam(), conta: c.id ?? 'sem' }"
+                   [attr.aria-label]="'Ver movimentações de ' + c.nome">
+                <span class="pconta-nome"><i class="ponto" [style.background]="c.cor" aria-hidden="true"></i>{{ c.nome }}<mat-icon class="pconta-seta" aria-hidden="true">chevron_right</mat-icon></span>
                 <span class="pconta-valores">
                   <span class="pconta-item"><span class="t-legenda">Entrou</span><app-money [value]="c.entrou" type="entrada" /></span>
                   <span class="pconta-item"><span class="t-legenda">Saiu</span><app-money [value]="c.saiu" type="saida" /></span>
                   <span class="pconta-item saldo"><span class="t-legenda">Saldo</span><app-money [value]="c.saldo" type="saldo" /></span>
                 </span>
+                </a>
               </li>
             }
           </ul>

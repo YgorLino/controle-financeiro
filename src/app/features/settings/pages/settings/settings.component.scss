@@ -3,6 +3,7 @@
 .cm-page { max-width: 960px; }
 
 .secao {
+  scroll-margin-top: 80px;
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   gap: var(--space-6);

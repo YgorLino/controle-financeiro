@@ -30,6 +30,7 @@ import { exportTransactionsToCsv } from '../../../../shared/utils/csv-export.uti
 import { isOverdue, formatDayMonth } from '../../../../shared/utils/date.utils';
 import { sortTransactionsForDisplay } from '../../../../shared/utils/transaction-order.utils';
 import { categoryColor } from '../../../../shared/utils/category-color.utils';
+import { AccountService } from '../../../../core/services/account.service';
 import { format } from 'date-fns';
 
 type FiltroTipo = '' | 'entrada' | 'saida';
@@ -62,6 +63,8 @@ export class TransactionsComponent implements OnInit {
   private readonly lancamento = inject(LancamentoDialogService);
   private readonly events = inject(LancamentosEventsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly accountService = inject(AccountService);
+  readonly contas = this.accountService.accounts;
 
   readonly loading = signal(false);
   readonly currentMonthDate = signal(this.monthState.month());
@@ -73,6 +76,8 @@ export class TransactionsComponent implements OnInit {
   readonly tipo = signal<FiltroTipo>('');
   readonly status = signal<FiltroStatus>('');
   readonly categorias = signal<ReadonlySet<string>>(new Set());
+  /** '' = todas; 'sem' = lançamentos sem conta; senão, o id da conta. */
+  readonly conta = signal<string>('');
   readonly ordem = signal<Ordem>({ campo: 'padrao', dir: 1 });
   readonly selecionados = signal<ReadonlySet<string>>(new Set());
   readonly processando = signal<string | null>(null);
@@ -82,7 +87,14 @@ export class TransactionsComponent implements OnInit {
   readonly formatBRL = formatBRL;
 
   readonly temFiltro = computed(() =>
-    !!this.busca() || !!this.tipo() || !!this.status() || this.categorias().size > 0);
+    !!this.busca() || !!this.tipo() || !!this.status() || this.categorias().size > 0 || !!this.conta());
+
+  readonly rotuloConta = computed(() => {
+    const c = this.conta();
+    if (!c) return 'Conta';
+    if (c === 'sem') return 'Sem conta';
+    return this.accountService.getById(c)?.name ?? 'Conta';
+  });
 
   readonly categoriasDisponiveis = computed(() => {
     const t = this.tipo();
@@ -129,12 +141,15 @@ export class TransactionsComponent implements OnInit {
     const tipo = this.tipo();
     const status = this.status();
     const cats = this.categorias();
+    const conta = this.conta();
 
     const filtered = this.transactionService.transactions().filter(t => {
       if (busca && !this.normalizar(t.description).includes(busca)) return false;
       if (tipo === 'entrada' && t.transaction_type !== 'income') return false;
       if (tipo === 'saida' && t.transaction_type !== 'expense') return false;
       if (cats.size && !cats.has(t.category_id ?? '')) return false;
+      if (conta === 'sem' && t.account_id) return false;
+      if (conta && conta !== 'sem' && t.account_id !== conta) return false;
       if (status === 'pago' && t.status !== 'paid') return false;
       if (status === 'pendente' && (t.status === 'paid' || t.status === 'cancelled')) return false;
       if (status === 'atrasado' && !this.isLate(t)) return false;
@@ -224,6 +239,7 @@ export class TransactionsComponent implements OnInit {
     this.status.set(st && ['pago', 'pendente', 'atrasado', 'cancelado'].includes(st) ? st : '');
     const cat = q.get('cat');
     this.categorias.set(new Set(cat ? cat.split(',').filter(Boolean) : []));
+    this.conta.set(q.get('conta') ?? '');
   }
 
   private escreverFiltrosNaUrl(): void {
@@ -235,7 +251,8 @@ export class TransactionsComponent implements OnInit {
         busca: this.busca() || null,
         tipo: this.tipo() || null,
         status: this.status() || null,
-        cat: this.categorias().size ? [...this.categorias()].join(',') : null
+        cat: this.categorias().size ? [...this.categorias()].join(',') : null,
+        conta: this.conta() || null
       }
     });
   }
@@ -249,6 +266,7 @@ export class TransactionsComponent implements OnInit {
 
   setTipo(t: FiltroTipo): void { this.tipo.set(t); this.escreverFiltrosNaUrl(); }
   setStatus(s: FiltroStatus): void { this.status.set(s); this.escreverFiltrosNaUrl(); }
+  setConta(c: string): void { this.conta.set(c); this.escreverFiltrosNaUrl(); }
 
   alternarCategoria(id: string): void {
     const s = new Set(this.categorias());
@@ -258,7 +276,7 @@ export class TransactionsComponent implements OnInit {
   }
 
   limparFiltros(): void {
-    this.busca.set(''); this.tipo.set(''); this.status.set(''); this.categorias.set(new Set());
+    this.busca.set(''); this.tipo.set(''); this.status.set(''); this.categorias.set(new Set()); this.conta.set('');
     this.escreverFiltrosNaUrl();
   }
 
@@ -282,7 +300,8 @@ export class TransactionsComponent implements OnInit {
       const [, , s] = await Promise.all([
         this.transactionService.loadTransactions(monthStr),
         this.categoryService.loadCategories(),
-        this.transactionService.getDashboardSummary(monthStr)
+        this.transactionService.getDashboardSummary(monthStr),
+        this.accountService.loadAccounts().catch(() => undefined)
       ]);
       this.summary.set(s);
     } catch {

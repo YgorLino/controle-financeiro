@@ -1,9 +1,9 @@
 // src/app/features/settings/pages/settings/settings.component.ts
 import {
-  Component, ChangeDetectionStrategy, OnInit, inject, signal, computed, DestroyRef
+  Component, ChangeDetectionStrategy, OnInit, inject, signal, computed, DestroyRef, afterNextRender
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
@@ -58,6 +58,15 @@ export class SettingsComponent implements OnInit {
   private readonly transactionService = inject(TransactionService);
   private readonly recurringService = inject(RecurringTransactionService);
   private readonly events = inject(LancamentosEventsService);
+  private readonly route = inject(ActivatedRoute);
+
+  constructor() {
+    // Vindo de um link com #contas (ex.: "Gerenciar contas" no painel), rola até a seção.
+    afterNextRender(() => {
+      const alvo = this.route.snapshot.fragment;
+      if (alvo) document.getElementById(alvo)?.scrollIntoView({ block: 'start' });
+    });
+  }
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
 
