@@ -3,7 +3,7 @@ import {
   Component, ChangeDetectionStrategy, inject, signal, computed, DestroyRef,
   ElementRef, viewChild, afterNextRender
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -35,6 +35,7 @@ function passwordMatch(control: AbstractControl) {
 })
 export class RegisterComponent {
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly notify = inject(NotificationService);
   private readonly fb = inject(FormBuilder);
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
@@ -70,7 +71,12 @@ export class RegisterComponent {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.loading.set(true);
     try {
-      await this.cadastrar();
+      const { session } = await this.cadastrar();
+      if (session) {
+        // Confirmação de e-mail desligada no Supabase: a conta já vem logada.
+        this.router.navigate(['/dashboard']);
+        return;
+      }
       this.enviadoPara.set(this.form.value.email!);
       this.cooldown.iniciar(60);
     } catch (err: any) {

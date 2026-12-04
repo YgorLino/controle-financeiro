@@ -10,6 +10,9 @@ export function mensagemErroAuth(err: any, padrao: string): string {
   if (m.includes('user already registered') || m.includes('already been registered')) {
     return 'Esse e-mail já tem conta. Entre ou recupere a senha.';
   }
+  if (m.includes('email rate limit') || m.includes('over_email_send_rate_limit')) {
+    return 'Muitos e-mails enviados na última hora. Tente de novo mais tarde.';
+  }
   if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) {
     return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.';
   }
