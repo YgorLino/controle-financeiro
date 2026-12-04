@@ -8,6 +8,9 @@ import { PixIconComponent } from '../../../../shared/components/pix-icon/pix-ico
 import { LogoComponent } from '../../../../shared/components/logo/logo.component';
 import { ProductMockupComponent } from '../../components/product-mockup/product-mockup.component';
 import { SITE_TITLE } from '../../../../core/title/page-title.strategy';
+import { MatDialog } from '@angular/material/dialog';
+import { InstallService } from '../../../../core/services/install.service';
+import { abrirInstalacao } from '../../../../shared/components/install-dialog/install-dialog.component';
 
 const DESCRICAO = 'Controle suas entradas, saídas, contas e parcelas num painel simples. Cada real no seu lugar. Teste grátis por 3 dias.';
 
@@ -22,6 +25,13 @@ export class LandingPageComponent implements OnInit {
   private titleService = inject(Title);
   private metaService = inject(Meta);
   public auth = inject(AuthService);
+  readonly install = inject(InstallService);
+  private readonly dialog = inject(MatDialog);
+
+  baixarApp(): void {
+    this.fecharMenu();
+    abrirInstalacao(this.install, this.dialog);
+  }
 
   readonly currentYear = new Date().getFullYear();
   readonly isScrolled = signal(false);

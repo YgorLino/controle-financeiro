@@ -143,3 +143,21 @@
 .rodape { padding: var(--space-8) 0 var(--space-12); border-top: 1px solid var(--borda); }
 .rodape-in { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-6); a { display: inline-flex; } }
 .rodape-links { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-right: auto; a { color: var(--aco); font-size: 14px; &:hover { color: var(--grafite); } } }
+
+// ── Baixar app (PWA) ─────────────────────────────────────────────────
+%btn-texto {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 0; background: none; cursor: pointer; padding: 0;
+  font: 600 15px/1 var(--font-sans); color: var(--verde);
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  &:hover { text-decoration: underline; }
+}
+.topo-baixar { @extend %btn-texto; font-size: 14px; }
+.sheet-baixar { @extend %btn-texto; font-size: 17px; padding: var(--space-2) 0; }
+.baixar { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: var(--space-6); }
+.baixar-btn {
+  @extend %btn-texto;
+  height: 44px; padding: 0 18px; border-radius: var(--radius-pill);
+  background: var(--verde-suave);
+  &:hover { text-decoration: none; filter: brightness(.97); }
+}

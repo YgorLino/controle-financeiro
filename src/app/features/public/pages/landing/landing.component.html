@@ -11,6 +11,11 @@
       <a href="#como-funciona">Como funciona</a>
       <a href="#precos">Preços</a>
       <a href="#duvidas">Dúvidas</a>
+      @if (install.podeInstalar()) {
+        <button type="button" class="topo-baixar" (click)="baixarApp()">
+          <mat-icon aria-hidden="true">install_mobile</mat-icon>Baixar app
+        </button>
+      }
     </nav>
 
     <div class="topo-acoes">
@@ -37,6 +42,11 @@
     <a href="#como-funciona" (click)="fecharMenu()">Como funciona</a>
     <a href="#precos" (click)="fecharMenu()">Preços</a>
     <a href="#duvidas" (click)="fecharMenu()">Dúvidas</a>
+    @if (install.podeInstalar()) {
+      <button type="button" class="sheet-baixar" (click)="baixarApp()">
+        <mat-icon aria-hidden="true">install_mobile</mat-icon>Baixar o app
+      </button>
+    }
     <div class="sheet-acoes">
       @if (auth.isAuthenticated()) {
         <a routerLink="/dashboard" class="btn btn-primario" (click)="fecharMenu()">Ir para o painel</a>
@@ -63,6 +73,14 @@
         <a href="#como-funciona" class="btn btn-secundario btn-grande">Ver como funciona</a>
       </div>
       <p class="confianca"><mat-icon aria-hidden="true">verified_user</mat-icon>Sem cartão. Sem cobrança automática. Paga só se gostar, via PIX.</p>
+      @if (install.podeInstalar()) {
+        <p class="baixar">
+          <button type="button" class="baixar-btn" (click)="baixarApp()">
+            <mat-icon aria-hidden="true">install_mobile</mat-icon>Baixar o app no celular
+          </button>
+          <span class="t-legenda">Funciona no Android e no iPhone, direto pelo site, sem passar por loja.</span>
+        </p>
+      }
 
       <div class="hero-produto">
         <app-product-mockup variant="hero" />
