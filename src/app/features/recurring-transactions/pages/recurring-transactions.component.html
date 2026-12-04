@@ -202,6 +202,18 @@
         <mat-form-field appearance="outline" class="dlg-campo">
           <mat-select id="rec-cat" formControlName="category_id" placeholder="Sem categoria">
             <mat-option value="">Sem categoria</mat-option>
+            @if (form.controls.category_id.value; as catId) {
+              <!-- Sem isto o campo mostra o nome do ícone junto (ex.: "attach_moneyEmpréstimo"). -->
+              <mat-select-trigger>
+                @for (cat of categoryService.categories(); track cat.id) {
+                  @if (cat.id === catId) {
+                    <span class="cat-opcao">
+                      <mat-icon [style.color]="categoryColor(cat.color)">{{ cat.icon || 'sell' }}</mat-icon>{{ cat.name }}
+                    </span>
+                  }
+                }
+              </mat-select-trigger>
+            }
             @for (cat of categoryService.categories(); track cat.id) {
               <mat-option [value]="cat.id">
                 <span class="cat-opcao">
