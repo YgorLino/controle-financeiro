@@ -130,8 +130,12 @@ export class DashboardComponent implements OnInit {
   }
 
   // ── Números do mês ────────────────────────────────────────────────────
-  readonly realizedIncome = computed(() => this.summary()?.realized_income ?? 0);
-  readonly realizedExpense = computed(() => this.summary()?.realized_expense ?? 0);
+  // Regime de competência: o que é do mês (reference_month) conta no mês,
+  // não importa em que dia foi pago (ex.: conta de dezembro paga em novembro).
+  readonly realizedIncome = computed(() =>
+    this.sum(this.activeTxns().filter(t => t.transaction_type === 'income' && t.status === 'paid')));
+  readonly realizedExpense = computed(() =>
+    this.sum(this.activeTxns().filter(t => t.transaction_type === 'expense' && t.status === 'paid')));
 
   readonly pendingIncome = computed(() =>
     this.sum(this.activeTxns().filter(t => t.transaction_type === 'income' && t.status !== 'paid')));
@@ -211,10 +215,9 @@ export class DashboardComponent implements OnInit {
     const mapa = new Map<string | null, ResumoConta>(
       contas.map(c => [c.id, { id: c.id, nome: c.name, cor: categoryColor(c.color), entrou: 0, saiu: 0, saldo: 0 }])
     );
-    // Mesma regra do "Em caixa": pago, com pagamento dentro do mês exibido.
-    const mes = format(this.currentMonthDate(), 'yyyy-MM');
+    // Mesma regra do "Em caixa": o que já foi pago entre os lançamentos do mês.
     for (const t of this.activeTxns()) {
-      if (t.status !== 'paid' || !t.payment_date?.startsWith(mes)) continue;
+      if (t.status !== 'paid') continue;
       const chave = t.account_id && mapa.has(t.account_id) ? t.account_id : null;
       if (!mapa.has(chave)) {
         mapa.set(null, { id: null, nome: 'Sem conta', cor: CATEGORY_PALETTE[5].token, entrou: 0, saiu: 0, saldo: 0 });

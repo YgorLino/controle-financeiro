@@ -92,11 +92,15 @@ export class TransactionService {
   }
 
   async deleteTransaction(id: string): Promise<void> {
-    const { error } = await this.supabase.client
+    // O .select() devolve as linhas apagadas: se a segurança do banco (RLS) barrar,
+    // o Supabase não dá erro, só apaga zero linhas, e o item voltaria ao recarregar.
+    const { data, error } = await this.supabase.client
       .from('transactions')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .select('id');
     if (error) throw error;
+    if (!data?.length) throw new Error('O lançamento não foi excluído no servidor.');
     this._transactions.update(txns => txns.filter(t => t.id !== id));
   }
 
@@ -156,10 +160,6 @@ export class TransactionService {
       .eq('user_id', user.id)
       .single();
 
-    const { data: cashFlow } = await this.supabase.client
-      .rpc('get_cash_flow_summary', { target_month: referenceMonth })
-      .maybeSingle();
-
     if (error || !data) {
       return {
         reference_month: referenceMonth,
@@ -183,9 +183,7 @@ export class TransactionService {
       total_expense: Number(data.total_expense),
       balance: Number(data.balance),
       total_paid: Number(data.total_paid),
-      total_pending: Number(data.total_pending),
-      realized_income: cashFlow ? Number((cashFlow as any).realized_income) : 0,
-      realized_expense: cashFlow ? Number((cashFlow as any).realized_expense) : 0
+      total_pending: Number(data.total_pending)
     };
   }
 

@@ -159,14 +159,19 @@ export class TransactionsComponent implements OnInit {
     });
   });
 
-  // ── Resumo (mesma lógica de antes: realizado + pendente do filtro) ────
+  // ── Resumo (competência: lançamentos do mês, respeitando o filtro) ────
   private pendente(tipo: TransactionType): number {
     return this.filteredTransactions()
       .filter(t => t.transaction_type === tipo && t.status !== 'paid' && t.status !== 'cancelled')
       .reduce((sum, t) => sum + Number(t.amount), 0);
   }
-  readonly realizedIncome = computed(() => this.summary()?.realized_income ?? 0);
-  readonly realizedExpense = computed(() => this.summary()?.realized_expense ?? 0);
+  private pago(tipo: TransactionType): number {
+    return this.filteredTransactions()
+      .filter(t => t.transaction_type === tipo && t.status === 'paid')
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+  }
+  readonly realizedIncome = computed(() => this.pago('income'));
+  readonly realizedExpense = computed(() => this.pago('expense'));
   readonly totalIncome = computed(() => this.realizedIncome() + this.pendente('income'));
   readonly totalExpense = computed(() => this.realizedExpense() + this.pendente('expense'));
   readonly projectedBalance = computed(() => this.totalIncome() - this.totalExpense());
