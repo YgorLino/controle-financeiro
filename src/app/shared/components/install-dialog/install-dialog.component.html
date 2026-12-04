@@ -1,0 +1,76 @@
+<div class="dlg" role="dialog" aria-labelledby="inst-titulo">
+  <header class="dlg-cabecalho">
+    <h2 mat-dialog-title id="inst-titulo">Instalar o Meus Pregos</h2>
+    <button mat-icon-button type="button" (click)="fechar()" aria-label="Fechar"><mat-icon>close</mat-icon></button>
+  </header>
+
+  <mat-dialog-content class="dlg-corpo">
+    <div class="topo">
+      <img src="assets/brand/icon-192.png" alt="" width="56" height="56">
+      <p>Fica na tela inicial com o ícone do Meus Pregos e abre em tela cheia, como um app.</p>
+    </div>
+
+    @switch (install.plataforma) {
+      @case ('ios') {
+        <ol class="passos">
+          <li>
+            <span class="num">1</span>
+            <span>Abra o <b>meuspregos.com.br</b> no <b>Safari</b>.</span>
+          </li>
+          <li>
+            <span class="num">2</span>
+            <span>Toque no botão de compartilhar <mat-icon class="ic" aria-label="compartilhar">ios_share</mat-icon>
+              na barra do Safari.</span>
+          </li>
+          <li>
+            <span class="num">3</span>
+            <span>Role a lista e toque em <b>Adicionar à Tela de Início</b>
+              <mat-icon class="ic" aria-hidden="true">add_box</mat-icon>.</span>
+          </li>
+          <li>
+            <span class="num">4</span>
+            <span>Toque em <b>Adicionar</b>. Pronto: o ícone aparece junto com seus apps.</span>
+          </li>
+        </ol>
+      }
+      @case ('android') {
+        <ol class="passos">
+          <li>
+            <span class="num">1</span>
+            <span>Abra o <b>meuspregos.com.br</b> no <b>Chrome</b>.</span>
+          </li>
+          <li>
+            <span class="num">2</span>
+            <span>Toque no menu <mat-icon class="ic" aria-label="menu">more_vert</mat-icon> no canto de cima.</span>
+          </li>
+          <li>
+            <span class="num">3</span>
+            <span>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</span>
+          </li>
+          <li>
+            <span class="num">4</span>
+            <span>Confirme. O ícone aparece junto com seus apps.</span>
+          </li>
+        </ol>
+      }
+      @default {
+        <ol class="passos">
+          <li>
+            <span class="num">1</span>
+            <span>No <b>Chrome</b> ou no <b>Edge</b>, clique no ícone de instalar
+              <mat-icon class="ic" aria-hidden="true">install_desktop</mat-icon> no fim da barra de endereço.</span>
+          </li>
+          <li>
+            <span class="num">2</span>
+            <span>Clique em <b>Instalar</b>. O Meus Pregos abre na própria janela e ganha atalho no computador.</span>
+          </li>
+        </ol>
+        <p class="nota">No celular é ainda melhor: abra o meuspregos.com.br por lá e use “Instalar app” no menu.</p>
+      }
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dlg-acoes">
+    <button mat-flat-button color="primary" type="button" (click)="fechar()" cdkFocusInitial>Entendi</button>
+  </mat-dialog-actions>
+</div>

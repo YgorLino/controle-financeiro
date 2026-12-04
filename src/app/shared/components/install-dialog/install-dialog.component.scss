@@ -1,0 +1,50 @@
+:host { display: block; max-width: 440px; }
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  img { border-radius: 14px; flex: none; }
+  p { margin: 0; font-size: 15px; line-height: 22px; color: var(--aco); }
+}
+
+.passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    font-size: 15px;
+    line-height: 22px;
+  }
+}
+
+.num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  background: var(--verde-suave);
+  color: var(--verde);
+}
+
+.ic {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+  color: var(--verde);
+}
+
+.nota { margin: var(--space-4) 0 0; font-size: 14px; color: var(--aco); }
+
+.dlg-acoes.mat-mdc-dialog-actions { border-top: 0; }

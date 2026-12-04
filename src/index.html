@@ -27,6 +27,10 @@
       } catch (e) {}
     })();
   </script>
+  <!-- Guarda o pedido de instalação do navegador caso ele chegue antes do Angular (InstallService) -->
+  <script>
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__mpInstallPrompt = e; });
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">

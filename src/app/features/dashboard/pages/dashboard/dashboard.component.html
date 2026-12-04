@@ -7,6 +7,20 @@
     <app-month-selector [currentDate]="currentMonthDate()" (monthChanged)="onMonthChanged($event)" />
   </header>
 
+  @if (install.mostrarConvite()) {
+    <aside class="convite-app" aria-label="Instalar o app">
+      <img src="assets/brand/icon-192.png" alt="" width="44" height="44">
+      <div class="convite-texto">
+        <strong>Use o Meus Pregos como app</strong>
+        <span class="t-legenda">Ícone na tela inicial e tela cheia, sem abrir o navegador.</span>
+      </div>
+      <button mat-flat-button color="primary" type="button" (click)="instalarApp()">Instalar</button>
+      <button mat-icon-button type="button" class="convite-fechar" (click)="install.dispensarConvite()" aria-label="Agora não">
+        <mat-icon>close</mat-icon>
+      </button>
+    </aside>
+  }
+
   @if (loading()) {
     <div class="esqueleto" aria-busy="true" aria-label="Carregando o mês">
       <div class="skeleton sk-saldo"></div>

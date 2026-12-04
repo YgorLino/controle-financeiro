@@ -16,6 +16,9 @@ import { AccessService } from '../../core/services/access.service';
 import { MonthStateService } from '../../core/services/month-state.service';
 import { LancamentoDialogService } from '../../core/services/lancamento-dialog.service';
 import { LogoComponent } from '../../shared/components/logo/logo.component';
+import { MatDialog } from '@angular/material/dialog';
+import { InstallService } from '../../core/services/install.service';
+import { abrirInstalacao } from '../../shared/components/install-dialog/install-dialog.component';
 
 interface NavItem {
   path: string;
@@ -44,6 +47,11 @@ export class MainLayoutComponent {
   private readonly monthState = inject(MonthStateService);
   private readonly lancamento = inject(LancamentoDialogService);
   public readonly accessService = inject(AccessService);
+  readonly install = inject(InstallService);
+  private readonly dialog = inject(MatDialog);
+
+  /** Faixa "Sem internet": o app abre pelo cache, mas o banco só responde online. */
+  readonly online = signal(navigator.onLine);
 
   readonly isMobile = signal(window.innerWidth < 768);
 
@@ -59,6 +67,12 @@ export class MainLayoutComponent {
     this.monthState.month();
     return this.monthState.queryParams();
   });
+
+  @HostListener('window:online')
+  @HostListener('window:offline')
+  onConexao(): void { this.online.set(navigator.onLine); }
+
+  instalarApp(): Promise<void> { return abrirInstalacao(this.install, this.dialog); }
 
   @HostListener('window:resize')
   onResize(): void {

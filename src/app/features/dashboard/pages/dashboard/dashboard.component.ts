@@ -33,6 +33,9 @@ import { categoryColor, CATEGORY_PALETTE } from '../../../../shared/utils/catego
 import { cssToken, resolveColor, withAlpha } from '../../../../shared/utils/css-tokens';
 import { addDays, endOfDay, format, parseISO, startOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { MatDialog } from '@angular/material/dialog';
+import { InstallService } from '../../../../core/services/install.service';
+import { abrirInstalacao } from '../../../../shared/components/install-dialog/install-dialog.component';
 
 Chart.register(
   ArcElement, BarElement, LineElement, PointElement,
@@ -88,6 +91,10 @@ export class DashboardComponent implements OnInit {
   private readonly events = inject(LancamentosEventsService);
   private readonly route = inject(ActivatedRoute);
   readonly router = inject(Router);
+  readonly install = inject(InstallService);
+  private readonly dialog = inject(MatDialog);
+
+  instalarApp(): Promise<void> { return abrirInstalacao(this.install, this.dialog); }
 
   readonly loading = signal(true);
   readonly summary = signal<DashboardSummary | null>(null);

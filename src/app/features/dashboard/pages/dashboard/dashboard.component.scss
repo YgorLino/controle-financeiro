@@ -186,3 +186,28 @@
   .pconta { padding: var(--space-3); }
   .pconta .pconta-item { font-size: 13px; }
 }
+
+// Convite para instalar o app (só no celular, some quando instala ou dispensa)
+.convite-app {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--verde-suave);
+  img { border-radius: 10px; }
+}
+.convite-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  strong { font-size: 15px; }
+}
+.convite-fechar { color: var(--aco); }
+@media (max-width: 420px) {
+  .convite-app { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .convite-app > button[mat-flat-button] { grid-column: 1 / -1; grid-row: 2; }
+  .convite-fechar { grid-column: 3; grid-row: 1; }
+}

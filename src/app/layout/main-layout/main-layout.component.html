@@ -58,6 +58,13 @@
       </header>
     }
 
+    @if (!online()) {
+      <div class="aviso-teste urgente" role="status">
+        <mat-icon aria-hidden="true">wifi_off</mat-icon>
+        <p><strong>Sem internet.</strong> O que você lançar agora não será salvo até a conexão voltar.</p>
+      </div>
+    }
+
     @if (isTrial()) {
       <div class="aviso-teste" [class.urgente]="isTrialWarning()" role="status">
         <mat-icon aria-hidden="true">schedule</mat-icon>
@@ -107,6 +114,9 @@
   <a mat-menu-item routerLink="/settings">
     <mat-icon>settings</mat-icon>Configurações
   </a>
+  @if (install.podeInstalar()) {
+    <button mat-menu-item type="button" (click)="instalarApp()"><mat-icon>install_mobile</mat-icon>Instalar app</button>
+  }
   <button mat-menu-item [matMenuTriggerFor]="menuTema">
     <mat-icon>{{ isDark() ? 'dark_mode' : 'light_mode' }}</mat-icon>Tema
   </button>
@@ -133,6 +143,9 @@
   <a mat-menu-item routerLink="/settings"><mat-icon>settings</mat-icon>Configurações</a>
   <a mat-menu-item routerLink="/subscription"><mat-icon>workspace_premium</mat-icon>Plano e assinatura</a>
   <button mat-menu-item [matMenuTriggerFor]="menuTema"><mat-icon>contrast</mat-icon>Tema</button>
+  @if (install.podeInstalar()) {
+    <button mat-menu-item type="button" (click)="instalarApp()"><mat-icon>install_mobile</mat-icon>Instalar app</button>
+  }
   <mat-divider />
   <button mat-menu-item (click)="signOut()" class="sair"><mat-icon>logout</mat-icon>Sair</button>
 </mat-menu>
