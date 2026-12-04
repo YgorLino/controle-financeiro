@@ -94,7 +94,7 @@
 
     <app-money class="valor" [value]="r.amount" [type]="r.transaction_type === 'income' ? 'entrada' : 'saida'" />
 
-    <mat-slide-toggle class="chave" [checked]="r.is_active" (change)="toggleActive(r, $event.checked)"
+    <mat-slide-toggle class="chave" [checked]="r.is_active" (change)="toggleActive(r, $event.checked, $event.source)"
                       [attr.aria-label]="(r.is_active ? 'Pausar ' : 'Reativar ') + r.description">
       <span class="chave-rotulo">{{ r.is_active ? 'Ativa' : 'Pausada' }}</span>
     </mat-slide-toggle>

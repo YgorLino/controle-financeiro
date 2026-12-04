@@ -80,7 +80,13 @@ export class RecurringTransactionService {
       }
 
       if (inserts.length > 0) {
-        await this.supabase.client.from('transactions').insert(inserts);
+        const { error: parcelasError } = await this.supabase.client.from('transactions').insert(inserts);
+        if (parcelasError) {
+          // Sem as parcelas, a recorrência ficaria "fantasma" (aparece 1 de N e não gera nada).
+          await this.supabase.client.from('recurring_transactions').delete().eq('id', data.id);
+          this._recurring.update(r => r.filter(x => x.id !== data.id));
+          throw parcelasError;
+        }
         this.transactionService.loadTransactions().catch(e => console.error(e));
       }
     }
@@ -142,11 +148,12 @@ export class RecurringTransactionService {
 
   async delete(id: string, deleteFuture: boolean = false): Promise<void> {
     if (deleteFuture) {
-      await this.supabase.client
+      const { error: futurasError } = await this.supabase.client
         .from('transactions')
         .delete()
         .eq('recurring_transaction_id', id)
         .in('status', ['pending', 'overdue']);
+      if (futurasError) throw futurasError;
     }
 
     const { error } = await this.supabase.client
@@ -158,7 +165,6 @@ export class RecurringTransactionService {
   }
 
   async toggleActive(id: string, isActive: boolean): Promise<void> {
-    await this.update(id, { } as Partial<RecurringFormData>);
     const { error } = await this.supabase.client
       .from('recurring_transactions')
       .update({ is_active: isActive })

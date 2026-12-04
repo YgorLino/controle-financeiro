@@ -259,11 +259,13 @@ export class RecurringTransactionsComponent implements OnInit {
     }
   }
 
-  async toggleActive(r: RecurringTransaction, isActive: boolean): Promise<void> {
+  async toggleActive(r: RecurringTransaction, isActive: boolean, chave?: { checked: boolean }): Promise<void> {
     try {
       await this.recurringService.toggleActive(r.id, isActive);
       this.notify.success(isActive ? `"${r.description}" voltou a valer.` : `"${r.description}" pausada.`);
     } catch {
+      // A chave já mudou na tela; volta para o estado real.
+      if (chave) chave.checked = !isActive;
       this.notify.error('Não foi possível alterar o status da recorrência.');
     }
   }
